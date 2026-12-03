@@ -29,7 +29,7 @@ jobs:
 
       - name: Build JAR
         working-directory: easyfamily-backend
-        run: mvn -s settings.xml -DskipTests package
+        run: mvn -s settings.xml -B package  # runs tests; a red test stops the deploy
 
       - name: Upload JAR to ECS
         uses: appleboy/scp-action@v0.1.7
