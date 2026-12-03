@@ -57,16 +57,19 @@ public class FamilyGroupService {
     }
 
     /**
-     * One id per family across all active users: heads, plus users who are
-     * neither a head nor listed as anyone's member.
+     * One id per family: every head in {@code family_members} (whether or not
+     * they have a users row yet, since login alone does not create one), plus
+     * active users who are neither a head nor listed as anyone's member.
      */
     public List<String> listAllFamilyIds() {
-        return jdbc.queryForList("""
+        LinkedHashSet<String> ids = new LinkedHashSet<>(jdbc.queryForList(
+                "SELECT DISTINCT user_id FROM family_members ORDER BY user_id", String.class));
+        ids.addAll(jdbc.queryForList("""
                 SELECT u.user_id FROM users u
                 WHERE u.status = 'ACTIVE'
-                  AND (EXISTS (SELECT 1 FROM family_members f WHERE f.user_id = u.user_id)
-                       OR NOT EXISTS (SELECT 1 FROM family_members f WHERE f.member_phone = u.phone))
+                  AND NOT EXISTS (SELECT 1 FROM family_members f WHERE f.member_phone = u.phone)
                 ORDER BY u.id ASC
-                """, String.class);
+                """, String.class));
+        return new ArrayList<>(ids);
     }
 }
