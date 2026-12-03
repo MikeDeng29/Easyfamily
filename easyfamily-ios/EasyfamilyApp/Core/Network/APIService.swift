@@ -122,13 +122,28 @@ enum APIService {
 
     // MARK: - Weekly Menu
 
-    static func weeklyMenu(token: String) async throws -> WeeklyMenuResponse {
+    /// The family's shared menu. `weekOf` is any yyyy-MM-dd date in the week; nil = current week.
+    static func weeklyMenu(token: String, weekOf: String? = nil) async throws -> WeeklyMenuResponse {
+        var query: [String: String]? = nil
+        if let weekOf { query = ["weekOf": weekOf] }
         guard let result: WeeklyMenuResponse = try await client.request(
-            "/api/v1/menu/weekly", method: "GET", token: token
+            "/api/v1/menu/weekly", method: "GET", token: token, query: query
         ) else {
             throw ApiError(message: "empty response")
         }
         return result
+    }
+
+    static func addMenuItem(token: String, date: String, mealType: MealType, dishName: String) async throws -> MenuItemDto {
+        guard let result: MenuItemDto = try await client.request(
+            "/api/v1/menu/items", method: "POST", token: token,
+            body: AddMenuItemRequest(date: date, mealType: mealType.rawValue, dishName: dishName)
+        ) else { throw ApiError(message: "empty response") }
+        return result
+    }
+
+    static func deleteMenuItem(token: String, itemId: String) async throws {
+        let _: EmptyValue? = try await client.request("/api/v1/menu/items/\(itemId)", method: "DELETE", token: token)
     }
 
     static func markDishPreference(token: String, dishName: String) async throws {

@@ -420,10 +420,12 @@ struct GrantPermissionRequest: Encodable {
 // MARK: - Weekly Menu
 
 struct WeeklyMenuResponse: Decodable {
+    let familyId: String?
     let weekOf: String
     let city: String
     let days: [DayMenuDto]
     let seasonTip: String
+    let generated: Bool?
 }
 
 struct DayMenuDto: Decodable {
@@ -433,6 +435,46 @@ struct DayMenuDto: Decodable {
     let lunch: String
     let dinner: String
     let keyVegetables: [String]
+    let items: [MenuItemDto]?
+
+    func items(for mealType: MealType) -> [MenuItemDto] {
+        (items ?? []).filter { $0.mealType == mealType.rawValue }
+    }
+}
+
+enum MealType: String, CaseIterable, Identifiable {
+    case breakfast = "BREAKFAST"
+    case lunch = "LUNCH"
+    case dinner = "DINNER"
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .breakfast: return "早餐"
+        case .lunch: return "午餐"
+        case .dinner: return "晚餐"
+        }
+    }
+}
+
+struct MenuItemDto: Decodable, Identifiable {
+    let itemId: String
+    let date: String
+    let mealType: String
+    let dishName: String
+    let source: String       // AUTO | MANUAL
+    let createdBy: String?
+    let createdAt: String?
+
+    var id: String { itemId }
+    var isManual: Bool { source == "MANUAL" }
+}
+
+struct AddMenuItemRequest: Encodable {
+    let date: String
+    let mealType: String
+    let dishName: String
 }
 
 struct DishPreferenceRequest: Encodable {
