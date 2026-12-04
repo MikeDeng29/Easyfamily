@@ -95,9 +95,9 @@ struct FALikeButton: View {
             HStack(spacing: 4) {
                 Image(systemName: liked ? "heart.fill" : "heart")
                     .font(.system(size: 15, weight: .semibold))
-                if count > 0 {
-                    Text("\(count)").font(.system(size: 13, weight: .semibold)).monospacedDigit()
-                }
+                // Keep the space for the count so hearts line up across rows.
+                Text(count > 0 ? "\(count)" : " ").font(.system(size: 13, weight: .semibold)).monospacedDigit()
+                    .frame(minWidth: 14, alignment: .leading)
             }
             .foregroundColor(liked ? FAColor.accent : FAColor.ink3)
             .frame(minWidth: 44, minHeight: 44)

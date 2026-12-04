@@ -56,7 +56,8 @@ struct TodayMenuCard: View {
                 (Text(meal.items.map(\.dishName).joined(separator: " · ")).foregroundColor(FAColor.ink)
                  + Text(meal.mealType == .breakfast ? "" : "（\(meal.headcount) 人）").foregroundColor(FAColor.ink3))
                     .font(.subheadline)
-                    .lineLimit(1)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
