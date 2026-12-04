@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>添加不用 App 的家人</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B2442A;text-decoration:none}a:hover{color:#8E3520}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FFFBFA;font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:52px 20px 0;display:flex;align-items:center;gap:8px">
+    <h1 style="margin:0;font-size:22px;font-weight:700;flex:1">添加不用 App 的家人</h1>
+    <a href="Family.dc.html" aria-label="关闭" style="width:44px;height:44px;margin-right:-8px;display:flex;align-items:center;justify-content:center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2D2535" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a>
+  </div>
+
+  <div style="flex:1;overflow:hidden;padding:8px 20px 0;display:flex;flex-direction:column;gap:18px">
+    <p style="margin:0;font-size:14px;line-height:1.6;color:#4B3F57">比如孩子、不用手机的老人。加进来以后，排菜单时会算上 Ta 吃饭。</p>
+
+    <label style="display:flex;flex-direction:column;gap:6px">
+      <span style="font-size:15px;font-weight:700">称呼</span>
+      <span style="min-height:52px;border-radius:14px;background:#fff;border:1.5px solid #C24E31;padding:0 14px;display:flex;align-items:center;font-size:16px">小朋友<span style="width:1.5px;height:20px;background:#C24E31;margin-left:2px"></span></span>
+    </label>
+
+    <section style="display:flex;flex-direction:column;gap:8px">
+      <h2 style="margin:0;font-size:15px;font-weight:700">年龄段</h2>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <span style="min-height:48px;border-radius:12px;border:1.5px solid #E6E0EA;background:#fff;font-size:14px;display:flex;align-items:center;justify-content:center">3 岁以下</span>
+        <span style="min-height:48px;border-radius:12px;border:1.5px solid #E6E0EA;background:#fff;font-size:14px;display:flex;align-items:center;justify-content:center">3–5 岁</span>
+        <span aria-pressed="true" style="min-height:48px;border-radius:12px;border:1.5px solid #C24E31;background:#FFF0EB;color:#B2442A;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center">6–12 岁</span>
+        <span style="min-height:48px;border-radius:12px;border:1.5px solid #E6E0EA;background:#fff;font-size:14px;display:flex;align-items:center;justify-content:center">13–17 岁</span>
+        <span style="min-height:48px;border-radius:12px;border:1.5px solid #E6E0EA;background:#fff;font-size:14px;display:flex;align-items:center;justify-content:center">成人</span>
+        <span style="min-height:48px;border-radius:12px;border:1.5px solid #E6E0EA;background:#fff;font-size:14px;display:flex;align-items:center;justify-content:center">65 岁以上</span>
+      </div>
+      <span style="font-size:12px;color:#6F6478">用来估分量，比如孩子和老人吃得少、要软一点。</span>
+    </section>
+
+    <section style="border-radius:14px;background:#F3EEFF;padding:12px 14px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.6;color:#3E2F66">
+      <b style="color:#2D2535">只存称呼和年龄段</b>
+      <span>不存姓名、生日、照片和手机号。未满 18 岁的孩子，只能由父母添加。</span>
+      <span style="display:flex;align-items:center;gap:8px;min-height:44px;color:#2D2535">
+        <span role="checkbox" aria-checked="true" style="width:22px;height:22px;border-radius:6px;background:#C24E31;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg></span>
+        我是 Ta 的父母
+      </span>
+    </section>
+  </div>
+
+  <div style="flex:none;padding:12px 20px 30px">
+    <a href="Family.dc.html" style="min-height:52px;border-radius:14px;background:#C24E31;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">添加</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
