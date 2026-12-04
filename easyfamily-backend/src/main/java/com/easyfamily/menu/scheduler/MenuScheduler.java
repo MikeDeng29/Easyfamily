@@ -1,6 +1,6 @@
 package com.easyfamily.menu.scheduler;
 
-import com.easyfamily.family.service.FamilyGroupService;
+import com.easyfamily.family.service.FamilyAccessService;
 import com.easyfamily.menu.service.MenuService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,7 +15,9 @@ import java.util.concurrent.Executors;
 
 /**
  * Every Sunday at 15:00 China time, generates next week's shared menu for
- * every family so all members see it when the week starts.
+ * every family so all members see it when the week starts. Runs again every
+ * hour until 23:00: families already generated are skipped (no LLM call),
+ * so later runs only retry failures and families created in the meantime.
  */
 @Component
 public class MenuScheduler {
@@ -23,17 +25,17 @@ public class MenuScheduler {
     private static final Logger log = LoggerFactory.getLogger(MenuScheduler.class);
 
     private final MenuService menuService;
-    private final FamilyGroupService familyGroupService;
+    private final FamilyAccessService familyAccessService;
 
-    public MenuScheduler(MenuService menuService, FamilyGroupService familyGroupService) {
+    public MenuScheduler(MenuService menuService, FamilyAccessService familyAccessService) {
         this.menuService = menuService;
-        this.familyGroupService = familyGroupService;
+        this.familyAccessService = familyAccessService;
     }
 
-    @Scheduled(cron = "${easyfamily.menu.generate-cron:0 0 15 * * SUN}", zone = "Asia/Shanghai")
+    @Scheduled(cron = "${easyfamily.menu.generate-cron:0 0 15-23 * * SUN}", zone = "Asia/Shanghai")
     public void generateNextWeekMenusForAllFamilies() {
         log.info("[MenuScheduler] Starting next-week family menu generation");
-        List<String> families = familyGroupService.listAllFamilyIds();
+        List<String> families = familyAccessService.listFamiliesInUse();
         if (families.isEmpty()) {
             log.info("[MenuScheduler] No families to process");
             return;

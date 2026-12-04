@@ -204,7 +204,7 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 {
   "change": { "changeId": "MC…", "type": "AWAY", "memberId": "FM…", "memberName": "爸爸", "guestCount": null,
               "startDate": "…", "endDate": "…", "meals": [...], "note": "出差",
-              "createdByMemberId": "FM…", "canDelete": true },
+              "createdByMemberId": "FM…", "createdByName": "妈妈", "canDelete": true },
   "affectedMeals": [ { "date": "2026-12-08", "mealType": "DINNER",
                        "headcount": 3, "targetDishCount": 3, "currentDishCount": 4 } ]
 }
@@ -246,8 +246,9 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
     "meals": [{
       "mealType": "LUNCH",
       "headcount": 2, "targetDishCount": 2,
-      "isPast": false,
-      "items": [ MenuItem, ... ]
+      "isPast": false,                 // 过了截止时间：早餐 10:00、午餐 14:00、晚餐 20:00
+      "items": [ MenuItem, ... ],
+      "adjustment": { "adjustmentId": "MA…", "headcount": 6, "addedItemIds": ["MI…"] }   // 最近一次可撤销的“按人数补菜”，没有为 null
     }, ...]                                               // 固定 3 个：BREAKFAST, LUNCH, DINNER
   }, ...]                                                 // 固定 7 天
 }
@@ -280,7 +281,7 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 
 ### 5.2 立即生成 `POST /api/v1/menu/weekly/generate`　`{ "weekOf": "2026-12-07" }`
 
-登录成员都能调（iPad 不能）。只允许本周和下周；已经生成的直接返回现有菜单（幂等，不再调模型）。同一家庭同一周 1 分钟内只会真正调用一次模型，其余返回 `MENU_GENERATING`。失败返回 `MENU_GENERATE_FAILED`，周菜单 `status=FAILED`。周日的定时任务会跳过已生成的家庭，并在 15:00–23:00 每小时重试失败或遗漏的家庭。
+登录成员都能调（iPad 不能）。只允许本周和下周；已经生成的直接返回现有菜单（幂等，不再调模型）。同一家庭同一周 1 分钟内只会真正调用一次模型，其余返回 `MENU_GENERATING`。失败返回 `MENU_GENERATE_FAILED`，周菜单 `status=FAILED`。周日的定时任务会跳过已生成的家庭，并在 15:00–23:00 每小时重试失败或遗漏的家庭。定时任务只给“至少有一位成员把它设为默认家庭”的家庭生成（例如加入别人家后，自己那个没人用的家不再花模型调用）；没生成的家庭切过去后本周会按需生成，下周可点“立即生成”。本周按需生成失败后，10 分钟内打开不会重试，避免反复调用模型。
 
 ### 5.3 加菜 `POST /api/v1/menu/items`
 
@@ -293,6 +294,18 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 ### 5.4 删菜 `DELETE /api/v1/menu/items/{itemId}`
 
 家里任何登录成员都能删任何菜，**自动推荐的菜也能删**。iPad 不能删（`DEVICE_ACTION_NOT_ALLOWED`）。
+
+返回 `{ "undoToken": "<itemId>", "undoExpiresAt": "2026-12-04T16:40:00" }`。10 分钟内可撤销：`POST /api/v1/menu/items/{itemId}/restore` → MenuItem；超时返回 `MENU_UNDO_EXPIRED`。
+
+### 5.4.1 菜品详情 `GET /api/v1/menu/items/{itemId}/detail`
+
+```json
+{ "item": MenuItem, "servings": 4,
+  "ingredients": [ { "name": "鲈鱼", "quantity": "600克" }, { "name": "盐", "quantity": "适量" } ],
+  "steps": [ "…", "…" ] }
+```
+
+`servings` = 这餐人数（至少 1），用量按人数放大。第一次打开时调用模型，之后按菜名缓存（各家庭共用）。iPad 也能调。
 
 ### 5.5 换一道 `POST /api/v1/menu/items/{itemId}/swap`
 
@@ -331,9 +344,9 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 
 | 方法 | 路径 | 鉴权 | 说明 |
 |---|---|---|---|
-| POST | `/api/v1/public/devices/pairing` | 无 | `{deviceName: "厨房 iPad"}` → `{pairingCode, pollSecret, qrPayload, expiresAt}`，5 分钟有效 |
+| POST | `/api/v1/public/devices/pairing` | 无 | `{deviceName: "厨房 iPad"}` → `{pairingCode, pollSecret, qrPayload, expiresAt}`，5 分钟有效。`pairingCode` 是 6 位数字，户主可以扫码也可以手输 |
 | GET | `/api/v1/public/devices/pairing/{pairingCode}?pollSecret=…` | 无 | `{status: WAITING|BOUND|EXPIRED, deviceToken?, familyId?, familyName?}`；`deviceToken` 只返回一次 |
-| POST | `/api/v1/families/{familyId}/devices` | 户主 | `{pairingCode}` 绑定 → Device |
+| POST | `/api/v1/families/{familyId}/devices` | 户主 | `{pairingCode}` 绑定 → Device。每个户主 10 分钟内最多试 10 次 |
 | GET | `/api/v1/families/{familyId}/devices` | 家庭成员 | 设备列表 |
 | DELETE | `/api/v1/families/{familyId}/devices/{deviceId}` | 户主 | 解绑，设备凭证立即失效 |
 | GET | `/api/v1/device/me` | 设备凭证 | `{deviceId, deviceName, familyId, familyName, members:[{memberId, displayName, ageBand}]}`（“我是谁”头像用，不含手机号） |
@@ -376,6 +389,7 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 | BIZ_ERROR | MENU_ITEM_NOT_FOUND / MEAL_CHANGE_NOT_FOUND / MENU_ADJUSTMENT_NOT_FOUND | 不存在或无权 |
 | MENU_SWAP_NOT_ALLOWED | MENU_SWAP_NOT_ALLOWED | 家人加的菜不能换 |
 | RATE_LIMITED | MENU_SWAP_LIMIT / RATE_LIMITED | 次数超限 |
+| MENU_UNDO_EXPIRED | MENU_UNDO_EXPIRED | 删除超过 10 分钟，不能撤销 |
 | MENU_GENERATING | MENU_GENERATING | 正在生成，稍后刷新 |
 | MENU_GENERATE_FAILED | MENU_GENERATE_FAILED | 生成失败，可重试 |
 | INVALID_PARAM | MENU_WEEK_NOT_ALLOWED | 只能生成本周或下周 |
@@ -399,7 +413,7 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 ```
 
   每餐也可以是旧格式的字符串（`"breakfast": "豆浆；包子"`，按“；”拆成多道）。服务端会按目标道数截断，多出的丢弃。
-  换一道和按人数补菜调用同一个 `LlmProvider.chat`，返回 `{ "dishes": [ {"name": "…", "category": "VEG"} ] }`。提示词里第一行带 `[TASK:WEEK]`、`[TASK:SWAP]` 或 `[TASK:TOPUP]`，测试可以按它分流。
+  换一道和按人数补菜调用同一个 `LlmProvider.chat`，返回 `{ "dishes": [ {"name": "…", "category": "VEG"} ] }`。菜品详情返回 `{ "ingredients": [ {"name": "鲈鱼", "amount": 150, "unit": "克"} ], "steps": ["…"] }`（一人份）。提示词第一行是 `[TASK:WEEK]`、`[TASK:SWAP]`、`[TASK:TOPUP]` 或 `[TASK:DETAIL]`，测试可以按它分流；整周提示词里带这周周一的日期（yyyy-MM-dd）。
 - **时钟**：沿用 `menuClock` Bean（`WeeklyMenuQueryTest.MutableClock`），餐截止时间、待生成、邀请过期、绑定码过期都按它算。
 - **微信确认**：没有微信回调；测试直接调 `POST /api/v1/invites/{code}/accept`。
 - **iPad**：`POST /api/v1/public/devices/pairing` → 户主 `POST /families/{id}/devices` → 轮询拿 `deviceToken`。

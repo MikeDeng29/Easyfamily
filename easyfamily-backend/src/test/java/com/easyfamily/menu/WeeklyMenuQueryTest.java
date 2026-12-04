@@ -186,13 +186,13 @@ class WeeklyMenuQueryTest {
         @Test
         @DisplayName("Given an auto menu and a manual dish, when head and member query the week, then both get identical menus with the head's familyId")
         void headAndMemberSeeIdenticalMenu() throws Exception {
-            menuService.generateWeekForFamily(headA.userId(), nextMonday);
+            menuService.generateWeekForFamily(fam(headA), nextMonday);
             addItem(memberA, nextMonday.plusDays(2), "DINNER", "红烧肉").andExpect(jsonPath("$.code").value("OK"));
 
             JsonNode headView = weekly(headA, nextMonday);
             JsonNode memberView = weekly(memberA, nextMonday);
 
-            assertEquals(headA.userId(), headView.path("familyId").asText());
+            assertEquals(fam(headA), headView.path("familyId").asText());
             assertEquals(headView, memberView, "head and member must receive the exact same menu");
         }
 
@@ -228,12 +228,12 @@ class WeeklyMenuQueryTest {
         @Test
         @DisplayName("Given family A has a menu, when family B's head and member query the same week, then they see none of A's items")
         void otherFamilySeesNoneOfTheItems() throws Exception {
-            menuService.generateWeekForFamily(headA.userId(), nextMonday);
+            menuService.generateWeekForFamily(fam(headA), nextMonday);
             addItem(memberA, nextMonday, "DINNER", "A家的私房菜");
 
             for (Session outsider : List.of(headB, memberB)) {
                 JsonNode menu = weekly(outsider, nextMonday);
-                assertEquals(headB.userId(), menu.path("familyId").asText());
+                assertEquals(fam(headB), menu.path("familyId").asText());
                 assertTrue(allItems(menu).isEmpty(), "family B must not see family A's items");
                 assertFalse(menu.path("generated").asBoolean());
                 assertFalse(menu.toString().contains("A家的私房菜"));
@@ -257,7 +257,7 @@ class WeeklyMenuQueryTest {
             Session loner = login("13900000099");
 
             JsonNode menu = weekly(loner, nextMonday);
-            assertEquals(loner.userId(), menu.path("familyId").asText());
+            assertEquals(fam(loner), menu.path("familyId").asText());
             assertTrue(allItems(menu).isEmpty());
         }
 
@@ -266,13 +266,13 @@ class WeeklyMenuQueryTest {
         void removedMemberLosesAccess() throws Exception {
             addItem(headA, nextMonday, "DINNER", "A-清蒸鱼");
             String memberId = jdbc.queryForObject(
-                    "SELECT member_id FROM family_members WHERE user_id = ? AND member_phone = ?",
-                    String.class, headA.userId(), MEMBER_A_PHONE);
+                    "SELECT member_id FROM family_membership WHERE family_id = ? AND user_id = ?",
+                    String.class, fam(headA), memberA.userId());
             mockMvc.perform(delete("/api/v1/family/members/" + memberId).header("Authorization", bearer(headA)))
                     .andExpect(jsonPath("$.code").value("OK"));
 
             JsonNode menu = weekly(memberA, nextMonday);
-            assertNotEquals(headA.userId(), menu.path("familyId").asText());
+            assertNotEquals(fam(headA), menu.path("familyId").asText());
             assertTrue(allItems(menu).isEmpty());
         }
 
@@ -307,7 +307,7 @@ class WeeklyMenuQueryTest {
         @Test
         @DisplayName("Given an auto menu and a manual dish on the same meal, when querying, then both appear with the right source and createdBy")
         void autoAndManualItemsBothAppear() throws Exception {
-            menuService.generateWeekForFamily(headA.userId(), nextMonday);
+            menuService.generateWeekForFamily(fam(headA), nextMonday);
             LocalDate wednesday = nextMonday.plusDays(2);
             addItem(memberA, wednesday, "DINNER", "红烧肉");
 
@@ -345,10 +345,10 @@ class WeeklyMenuQueryTest {
         @DisplayName("Given an existing manual dish, when the Sunday job generates the week twice, then AUTO items are not duplicated and the manual dish survives")
         void generationIsIdempotentAndKeepsManualItems() throws Exception {
             addItem(memberA, nextMonday, "LUNCH", "饺子");
-            menuService.generateWeekForFamily(headA.userId(), nextMonday);
+            menuService.generateWeekForFamily(fam(headA), nextMonday);
             int autoCountAfterFirst = countSource(weekly(headA, nextMonday), "AUTO");
 
-            menuService.generateWeekForFamily(headA.userId(), nextMonday);
+            menuService.generateWeekForFamily(fam(headA), nextMonday);
             JsonNode menu = weekly(headA, nextMonday);
 
             assertTrue(autoCountAfterFirst > 0);
@@ -370,15 +370,17 @@ class WeeklyMenuQueryTest {
         }
 
         @Test
-        @DisplayName("Given an AUTO item, when a member tries to delete it, then BIZ_ERROR")
-        void autoItemCannotBeDeleted() throws Exception {
-            menuService.generateWeekForFamily(headA.userId(), nextMonday);
+        @DisplayName("Given an auto-generated dish, when a member deletes it, then it is removed (decided 2026-12-04: auto dishes are deletable)")
+        void autoItemCanBeDeleted() throws Exception {
+            menuService.generateWeekForFamily(fam(headA), nextMonday);
             JsonNode autoItem = allItems(weekly(headA, nextMonday)).stream()
                     .filter(i -> "AUTO".equals(i.path("source").asText())).findFirst().orElseThrow();
 
             mockMvc.perform(delete("/api/v1/menu/items/" + autoItem.path("itemId").asText())
                             .header("Authorization", bearer(memberA)))
-                    .andExpect(jsonPath("$.code").value("BIZ_ERROR"));
+                    .andExpect(jsonPath("$.code").value("OK"));
+            assertTrue(allItems(weekly(headA, nextMonday)).stream()
+                    .noneMatch(i -> autoItem.path("itemId").asText().equals(i.path("itemId").asText())));
         }
 
         @Test
@@ -394,8 +396,8 @@ class WeeklyMenuQueryTest {
             JsonNode b = weekly(memberB, nextMonday);
             assertTrue(a.path("generated").asBoolean());
             assertTrue(b.path("generated").asBoolean());
-            assertEquals(headA.userId(), a.path("familyId").asText());
-            assertEquals(headB.userId(), b.path("familyId").asText());
+            assertEquals(fam(headA), a.path("familyId").asText());
+            assertEquals(fam(headB), b.path("familyId").asText());
             verify(llmProvider, times(2)).chat(anyString(), anyString());
         }
 
@@ -409,8 +411,8 @@ class WeeklyMenuQueryTest {
             JsonNode b = weekly(memberB, nextMonday);
             assertTrue(a.path("generated").asBoolean());
             assertTrue(b.path("generated").asBoolean());
-            assertEquals(headA.userId(), a.path("familyId").asText());
-            assertEquals(headB.userId(), b.path("familyId").asText());
+            assertEquals(fam(headA), a.path("familyId").asText());
+            assertEquals(fam(headB), b.path("familyId").asText());
         }
     }
 
@@ -510,7 +512,7 @@ class WeeklyMenuQueryTest {
         void emptyNonCurrentWeek() throws Exception {
             JsonNode menu = weekly(memberA, nextMonday);
 
-            assertEquals(headA.userId(), menu.path("familyId").asText());
+            assertEquals(fam(headA), menu.path("familyId").asText());
             assertFalse(menu.path("generated").asBoolean());
             assertEquals(7, menu.path("days").size());
             for (JsonNode day : menu.path("days")) {
@@ -664,14 +666,30 @@ class WeeklyMenuQueryTest {
                 "weekOf", monday.toString(), "city", "上海", "days", days, "seasonTip", "冬季多喝汤"));
     }
 
+    /** Head invites the member; the member confirms (the WeChat "确认加入" step) and makes it their default family. */
     private void addFamilyMember(Session head, String name, String phone, String relation) throws Exception {
-        mockMvc.perform(post("/api/v1/family/members")
+        String invite = mockMvc.perform(post("/api/v1/families/current/invites")
                         .header("Authorization", bearer(head))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of(
-                                "name", name, "phone", phone, "relation", relation))))
+                        .content(objectMapper.writeValueAsString(Map.of("displayName", name, "phone", phone))))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andReturn().getResponse().getContentAsString();
+        String code = objectMapper.readTree(invite).path("data").path("code").asText();
+        Session member = phone.equals(MEMBER_A_PHONE) ? memberA : memberB;
+        mockMvc.perform(post("/api/v1/invites/" + code + "/accept")
+                        .header("Authorization", bearer(member))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"setDefault\":true}"))
                 .andExpect(jsonPath("$.code").value("OK"));
+    }
+
+    /** The caller's default family id. */
+    private String fam(Session s) throws Exception {
+        String body = mockMvc.perform(get("/api/v1/families/current").header("Authorization", bearer(s)))
+                .andExpect(jsonPath("$.code").value("OK"))
+                .andReturn().getResponse().getContentAsString();
+        return objectMapper.readTree(body).path("data").path("familyId").asText();
     }
 
     /** The app loads the profile right after login; that is what seeds the users row. */
@@ -709,7 +727,8 @@ class WeeklyMenuQueryTest {
 
     private void clearTables() {
         for (String table : List.of(
-                "family_menu_item", "family_weekly_menu",
+                "family_menu_item", "family_weekly_menu", "menu_item_like", "menu_generation_attempt", "menu_adjustment",
+                "meal_change", "family_invite", "family_device", "family_membership", "user_family_setting", "family",
                 "token_blacklist", "auth_sms_codes", "auth_sms_send_logs", "auth_captcha_tokens",
                 "auth_slide_captcha_challenges", "login_audit_logs", "feature_events", "report_event",
                 "family_finance_permission", "family_members", "user_phones", "users")) {
