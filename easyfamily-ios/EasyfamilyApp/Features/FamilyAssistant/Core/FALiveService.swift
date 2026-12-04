@@ -3,6 +3,7 @@ import Foundation
 /// Real backend for the family assistant (contract v1, feature/family-assistant-backend).
 /// Same `{ code, message, data }` envelope as `APIClient`, plus the `X-Acting-Member` header
 /// a bound iPad sends for likes and added dishes.
+@MainActor
 final class FALiveService: FAService {
     private let tokenProvider: () async -> String?
     private let refresh: () async -> String?

@@ -43,12 +43,12 @@ struct MealSettingsView: View {
 
     private func load() async {
         do {
-            async let s = service.schedule(fid)
-            async let d = service.familyDetail(fid)
-            async let c = service.mealChanges(fid, from: FACalendar.today, to: FACalendar.addDays(31, to: FACalendar.today))
-            rows = try await s
-            members = (try? await d)?.members ?? []
-            changes = (try? await c) ?? []
+            // Sequential: FAService is main-actor isolated, so `async let` would
+            // send it across actors. The calls are quick and the mock is local.
+            rows = try await service.schedule(fid)
+            members = (try? await service.familyDetail(fid))?.members ?? []
+            changes = (try? await service.mealChanges(fid, from: FACalendar.today,
+                                                      to: FACalendar.addDays(31, to: FACalendar.today))) ?? []
         } catch {
             toast = FAToastState(text: error.faMessage)
         }

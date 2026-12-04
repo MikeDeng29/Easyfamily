@@ -2,6 +2,7 @@ import Foundation
 
 /// Date helpers for the menu. Every menu date is a yyyy-MM-dd string in China time,
 /// whatever time zone the phone is in.
+@MainActor
 enum FACalendar {
     static let timeZone = TimeZone(identifier: "Asia/Shanghai") ?? .current
 

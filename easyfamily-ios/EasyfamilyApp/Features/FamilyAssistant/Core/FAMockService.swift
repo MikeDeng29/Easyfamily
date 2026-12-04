@@ -11,6 +11,7 @@ import Foundation
 /// - likes: one per person, can be undone, each dish shows a count.
 /// - after generation, headcount changes never change dishes by themselves; "按人数补菜"
 ///   (adjust) tops a meal up and can be undone.
+@MainActor
 final class FAMockService: FAService {
     static let shared = FAMockService()
 

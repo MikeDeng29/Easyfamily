@@ -5,6 +5,7 @@ import Foundation
 ///
 /// A bound iPad has no personal login: it calls with its device token and passes
 /// `actingMemberId` (the member picked in "我是谁") for likes and added dishes.
+@MainActor
 protocol FAService: AnyObject {
     // 1. Families
     func families() async throws -> [FAFamily]
@@ -132,6 +133,7 @@ enum FAErrorText {
 ///   -faMock NO            use the real backend (Config.apiBaseURL)
 ///   -faSimulate offline   menu calls fail as offline (shows the cached menu)
 ///   -faSimulate fail      "现在生成" fails
+@MainActor
 enum FAServices {
     static var useMock: Bool { UserDefaults.standard.object(forKey: "faMock") as? Bool ?? true }
     static var simulate: String? { UserDefaults.standard.string(forKey: "faSimulate") }
@@ -140,7 +142,7 @@ enum FAServices {
     @MainActor
     static func forUser(_ session: AuthSession) -> FAService {
         if useMock { return FAMockService.shared }
-        return FALiveService(tokenProvider: { [weak session] in await session?.accessToken },
+        return FALiveService(tokenProvider: { @MainActor [weak session] in session?.accessToken },
                              refresh: { [weak session] in await session?.refreshAccessToken() })
     }
 
