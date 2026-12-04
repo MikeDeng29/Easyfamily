@@ -1,6 +1,6 @@
 import Foundation
 
-struct EmptyBody: Encodable {}
+struct EmptyBody: Codable {}
 
 /// Endpoint-level wrappers mirroring the Android repositories (AuthRepository,
 /// CaptchaRepository, PhoneRepository, FamilyRepository, BillViewModel/ApiClient,

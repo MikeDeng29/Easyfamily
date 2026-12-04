@@ -4,18 +4,15 @@ import Foundation
 final class HomeViewModel: ObservableObject {
     @Published var userProfile: UserProfile?
     @Published var billStats: BillStatsDto?
-    @Published var todayMenu: DayMenuDto?
     @Published var vehicles: [VehicleItemDto] = []
     @Published var latestRecord: MaintenanceRecordDto?
 
     @Published var billLoading = true
-    @Published var menuLoading = true
     @Published var vehicleLoading = true
 
     func load(token: String) async {
         await withTaskGroup(of: Void.self) { group in
             group.addTask { await self.loadBill(token: token) }
-            group.addTask { await self.loadMenu(token: token) }
             group.addTask { await self.loadVehicle(token: token) }
             group.addTask { await self.loadProfile(token: token) }
         }
@@ -31,14 +28,6 @@ final class HomeViewModel: ObservableObject {
         billStats = try? await APIService.getBillStats(token: token, month: month)
     }
 
-    private func loadMenu(token: String) async {
-        defer { menuLoading = false }
-        let response = try? await APIService.weeklyMenu(token: token)
-        let todayStr = todayDateString()
-        todayMenu = response?.days.first { $0.date == todayStr }
-            ?? response?.days.first
-    }
-
     private func loadVehicle(token: String) async {
         defer { vehicleLoading = false }
         guard let list = try? await APIService.listVehicles(token: token), !list.isEmpty else { return }
@@ -51,12 +40,6 @@ final class HomeViewModel: ObservableObject {
     private func currentMonthString() -> String {
         let f = DateFormatter()
         f.dateFormat = "yyyy-MM"
-        return f.string(from: Date())
-    }
-
-    private func todayDateString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
         return f.string(from: Date())
     }
 }
