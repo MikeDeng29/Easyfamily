@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设计稿本地预览</title>
+<style>
+:root{--bg:#EFEBE8;--ink:#2D2535;--muted:#5E5466;--accent:#C24E31}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"PingFang SC","Noto Sans SC",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,251,250,.95);border-bottom:1px solid #E0D9DE}
+header h1{margin:0;font-size:17px;flex:1;min-width:200px}
+header button{min-height:36px;padding:0 12px;border-radius:10px;border:1.5px solid #D8D0DD;background:#fff;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+header button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+#stage{padding:24px;overflow:auto}
+#canvas{position:relative;transform-origin:0 0}
+.board{position:absolute}
+.board a.name{display:block;font-size:22px;color:var(--muted);text-decoration:none;margin:0 0 10px;white-space:nowrap}
+.board a.name:hover{color:var(--accent)}
+.board iframe{display:block;border:0;background:#fff;box-shadow:0 2px 12px rgba(45,37,53,.15)}
+.note{position:absolute;white-space:pre-line;line-height:1.55;box-sizing:border-box}
+.note.title1{font-size:72px;font-weight:700;line-height:1.15;white-space:normal}
+.note.sticky{padding:20px;border-radius:6px;font-size:17px;box-shadow:0 2px 8px rgba(45,37,53,.12)}
+.err{padding:24px;color:#B2442A}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">设计稿本地预览</h1>
+  <span style="font-size:13px;color:var(--muted)">缩放</span>
+  <button data-z="0.25">25%</button><button data-z="0.4">40%</button><button data-z="0.6">60%</button><button data-z="1">100%</button>
+</header>
+<div id="stage"><div id="canvas"></div></div>
+<script>
+(async function () {
+  const fills = { gray:'#EDEBEE', red:'#FDE2DD', orange:'#FFE8CC', green:'#DFF3E1', teal:'#D7F0EE', blue:'#DDEBFB', purple:'#ECE4FB', pink:'#FBE1EE' };
+  const canvas = document.getElementById('canvas');
+  let data;
+  try {
+    const res = await fetch('../project/canvas.json');
+    data = await res.json();
+  } catch (e) {
+    document.getElementById('stage').innerHTML = '<div class="err">读取 ../project/canvas.json 失败。请在 design/family-assistant 目录运行 <code>python3 -m http.server 8000</code>，再打开 http://localhost:8000/preview/</div>';
+    return;
+  }
+  document.title = data.title + ' · 本地预览';
+  document.getElementById('title').textContent = data.title;
+
+  const LABEL = 44;
+  const items = [];
+  for (const f of data.order || Object.keys(data.boards)) {
+    const b = data.boards[f]; if (b) items.push({ x: b.x, y: b.y - LABEL, w: b.w, h: b.h + LABEL });
+  }
+  for (const n of Object.values(data.notes || {})) items.push({ x: n.x, y: n.y, w: n.maxW || n.w || 300, h: 120 });
+  const minX = Math.min(...items.map(i => i.x)), minY = Math.min(...items.map(i => i.y));
+  const maxX = Math.max(...items.map(i => i.x + i.w)), maxY = Math.max(...items.map(i => i.y + i.h + 200));
+
+  for (const f of data.order || Object.keys(data.boards)) {
+    const b = data.boards[f]; if (!b) continue;
+    const wrap = document.createElement('div');
+    wrap.className = 'board';
+    wrap.style.left = (b.x - minX) + 'px';
+    wrap.style.top = (b.y - minY - LABEL) + 'px';
+    const name = document.createElement('a');
+    name.className = 'name';
+    name.href = 'frame.html?f=' + encodeURIComponent(f);
+    name.target = '_blank';
+    name.textContent = (b.title || f) + (b.is_interactive ? '  ▶ 可交互' : '');
+    const fr = document.createElement('iframe');
+    fr.src = 'frame.html?f=' + encodeURIComponent(f);
+    fr.title = b.title || f;
+    fr.width = b.w; fr.height = b.h;
+    fr.style.borderRadius = (b.radius || 0) + 'px';
+    wrap.append(name, fr);
+    canvas.appendChild(wrap);
+  }
+  for (const n of Object.values(data.notes || {})) {
+    if (n.kind && n.kind !== 'title1') continue;
+    const d = document.createElement('div');
+    d.className = 'note ' + (n.kind === 'title1' ? 'title1' : 'sticky');
+    d.style.left = (n.x - minX) + 'px';
+    d.style.top = (n.y - minY) + 'px';
+    if (n.kind === 'title1') d.style.maxWidth = (n.maxW || 1200) + 'px';
+    else { d.style.width = (n.w || 300) + 'px'; d.style.background = fills[n.fill] || fills.orange; }
+    d.textContent = n.text;
+    canvas.appendChild(d);
+  }
+  canvas.style.width = (maxX - minX) + 'px';
+  canvas.style.height = (maxY - minY) + 'px';
+
+  const stage = document.getElementById('stage');
+  const buttons = document.querySelectorAll('header button[data-z]');
+  function zoom(z) {
+    canvas.style.transform = 'scale(' + z + ')';
+    stage.style.height = 'auto';
+    canvas.parentElement.style.width = ((maxX - minX) * z) + 'px';
+    canvas.parentElement.style.height = ((maxY - minY) * z) + 'px';
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.z) === z)));
+    try { localStorage.setItem('dc-preview-zoom', String(z)); } catch (e) { /* 忽略 */ }
+  }
+  buttons.forEach(b => b.addEventListener('click', () => zoom(Number(b.dataset.z))));
+  let z0 = 0.4;
+  try { z0 = Number(localStorage.getItem('dc-preview-zoom')) || 0.4; } catch (e) { /* 忽略 */ }
+  zoom(z0);
+})();
+</script>
+</body>
+</html>

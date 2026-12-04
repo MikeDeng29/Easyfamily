@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>切换默认家庭</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C24E31;text-decoration:none}a:hover{color:#9E3D25}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:rgba(45,37,53,.45);font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+  <div role="dialog" aria-labelledby="st" style="background:#FFFBFA;border-radius:24px 24px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:14px">
+    <div style="width:40px;height:5px;border-radius:3px;background:#D8D0DD;align-self:center"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h1 id="st" style="margin:0;font-size:20px;font-weight:700">选择默认家庭</h1>
+      <a href="Family.dc.html" style="font-size:15px;min-height:44px;display:flex;align-items:center">完成</a>
+    </div>
+    <p style="margin:0;font-size:13px;line-height:1.6;color:#5E5466">App 里的各项功能都按默认家庭展示。</p>
+
+    <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px">
+      <legend style="position:absolute;width:1px;height:1px;overflow:hidden">家庭</legend>
+      <label style="display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #C24E31;border-radius:16px;padding:14px">
+        <span style="width:44px;height:44px;border-radius:14px;background:#FFF0EB;color:#B2442A;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">家</span>
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">Mike 的家</b><span style="font-size:12px;color:#5E5466">我是户主 · 4 位成员 · 上海</span></span>
+        <input type="radio" name="fam" checked style="accent-color:#C24E31;width:22px;height:22px;margin:0">
+      </label>
+      <label style="display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #E6E0EA;border-radius:16px;padding:14px">
+        <span style="width:44px;height:44px;border-radius:14px;background:#F3EEFF;color:#6D3FD6;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">家</span>
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px"><b style="font-size:16px">爸妈家</b><span style="font-size:12px;color:#5E5466">户主：爸爸 · 3 位成员 · 苏州</span></span>
+        <input type="radio" name="fam" style="accent-color:#C24E31;width:22px;height:22px;margin:0">
+      </label>
+    </fieldset>
+
+    <div style="display:flex;align-items:center;gap:12px;background:#FFF6E3;border-radius:16px;padding:12px 14px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M4 8h16v12H4zM2 8h20M12 8v12M12 8c-2-4-6-4-6-1s6 1 6 1c2-4 6-4 6-1s-6 1-6 1"/></svg>
+      <span style="flex:1;font-size:13px;line-height:1.5">“王阿姨家”邀请你加入</span>
+      <a href="#" style="min-height:36px;padding:0 12px;border-radius:10px;background:#C24E31;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center">接受</a>
+    </div>
+
+    <a href="#" style="min-height:48px;border-radius:14px;border:1.5px dashed #D8D0DD;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新建家庭</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

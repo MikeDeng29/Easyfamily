@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>手动添加菜品</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C24E31;text-decoration:none}a:hover{color:#9E3D25}
+button,input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:rgba(45,37,53,.45);font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+  <div style="background:#FFFBFA;border-radius:24px 24px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:16px">
+    <div style="width:40px;height:5px;border-radius:3px;background:#D8D0DD;align-self:center"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h1 style="margin:0;font-size:20px;font-weight:700">添加想吃的菜</h1>
+      <a href="Main.dc.html" style="font-size:15px;min-height:44px;display:flex;align-items:center">取消</a>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label for="dish" style="font-size:13px;color:#6F6478">菜名</label>
+      <input id="dish" value="清蒸大闸蟹" style="height:48px;box-sizing:border-box;border-radius:14px;border:2px solid #C24E31;background:#fff;padding:0 14px;font-size:16px;color:#2D2535;outline:none">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:12px;color:#6F6478">相似菜品：</span>
+        <button style="min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #E6E0EA;background:#fff;font-size:12px;color:#2D2535">蟹粉豆腐</button>
+        <button style="min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #E6E0EA;background:#fff;font-size:12px;color:#2D2535">香辣蟹</button>
+        <button style="min-height:32px;padding:0 10px;border-radius:999px;border:1.5px solid #E6E0EA;background:#fff;font-size:12px;color:#2D2535">蟹黄面</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:13px;color:#6F6478">安排在</div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#F0EDF2;border-radius:12px">
+        <button aria-pressed="false" style="min-height:36px;border:0;border-radius:9px;background:transparent;color:#5E5466;font-size:14px">本周</button>
+        <button aria-pressed="true" style="min-height:36px;border:0;border-radius:9px;background:#fff;color:#2D2535;font-size:14px;font-weight:700;box-shadow:0 1px 3px rgba(45,37,53,.12)">下周</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+        <button style="min-height:44px;border-radius:10px;border:0;background:#fff;font-size:13px;color:#2D2535">一</button>
+        <button style="min-height:44px;border-radius:10px;border:0;background:#fff;font-size:13px;color:#2D2535">二</button>
+        <button style="min-height:44px;border-radius:10px;border:0;background:#fff;font-size:13px;color:#2D2535">三</button>
+        <button style="min-height:44px;border-radius:10px;border:0;background:#fff;font-size:13px;color:#2D2535">四</button>
+        <button style="min-height:44px;border-radius:10px;border:0;background:#fff;font-size:13px;color:#2D2535">五</button>
+        <button aria-pressed="true" style="min-height:44px;border-radius:10px;border:0;background:#C24E31;font-size:13px;color:#fff;font-weight:700">六</button>
+        <button style="min-height:44px;border-radius:10px;border:0;background:#fff;font-size:13px;color:#2D2535">日</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <button style="min-height:44px;border-radius:12px;border:1.5px solid #E6E0EA;background:#fff;font-size:14px;color:#2D2535">早餐</button>
+        <button style="min-height:44px;border-radius:12px;border:1.5px solid #E6E0EA;background:#fff;font-size:14px;color:#2D2535">午餐</button>
+        <button aria-pressed="true" style="min-height:44px;border-radius:12px;border:2px solid #C24E31;background:#FFF0EB;font-size:14px;color:#B2442A;font-weight:700">晚餐</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <label for="note" style="font-size:13px;color:#6F6478">备注（可选）</label>
+      <textarea id="note" rows="2" style="box-sizing:border-box;border-radius:14px;border:1.5px solid #E6E0EA;background:#fff;padding:10px 14px;font-size:14px;color:#2D2535;resize:none">周六家里来客人，买 6 只</textarea>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center;background:#E8F5E9;border-radius:12px;padding:10px 12px;font-size:12px;color:#1F5E23;line-height:1.5">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+      <span>添加后全家可见，标记为“家人添加 · Mike”，并会替换当晚的自动推荐。</span>
+    </div>
+
+    <a href="Main.dc.html" style="min-height:52px;border-radius:14px;background:#C24E31;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">添加到下周六晚餐</a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
