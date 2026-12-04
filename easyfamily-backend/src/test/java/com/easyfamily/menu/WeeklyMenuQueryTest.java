@@ -370,15 +370,22 @@ class WeeklyMenuQueryTest {
         }
 
         @Test
-        @DisplayName("Given an AUTO item, when a member tries to delete it, then BIZ_ERROR")
-        void autoItemCannotBeDeleted() throws Exception {
+        @DisplayName("D4: given an AUTO item, when a member deletes it, then it is gone for the whole family (rule of 2026-12-04)")
+        void autoItemCanBeDeleted() throws Exception {
             menuService.generateWeekForFamily(headA.userId(), nextMonday);
             JsonNode autoItem = allItems(weekly(headA, nextMonday)).stream()
                     .filter(i -> "AUTO".equals(i.path("source").asText())).findFirst().orElseThrow();
+            int autoBefore = countSource(weekly(headA, nextMonday), "AUTO");
 
             mockMvc.perform(delete("/api/v1/menu/items/" + autoItem.path("itemId").asText())
                             .header("Authorization", bearer(memberA)))
-                    .andExpect(jsonPath("$.code").value("BIZ_ERROR"));
+                    .andExpect(jsonPath("$.code").value("OK"));
+
+            for (Session s : List.of(headA, memberA)) {
+                JsonNode menu = weekly(s, nextMonday);
+                assertEquals(autoBefore - 1, countSource(menu, "AUTO"));
+                assertFalse(menu.toString().contains(autoItem.path("itemId").asText()));
+            }
         }
 
         @Test

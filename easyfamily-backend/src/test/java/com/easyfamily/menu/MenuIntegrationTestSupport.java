@@ -59,7 +59,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Import(MenuIntegrationTestSupport.PinnedClockConfig.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:h2:mem:easyfamily_menu;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
+        "spring.datasource.url=jdbc:h2:mem:menu_${random.uuid};MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "spring.datasource.driver-class-name=org.h2.Driver",
@@ -167,8 +167,17 @@ abstract class MenuIntegrationTestSupport {
         memberA = login(MEMBER_A_PHONE);
         headB = login(HEAD_B_PHONE);
         memberB = login(MEMBER_B_PHONE);
-        addFamilyMember(headA, "小明", MEMBER_A_PHONE, "儿子");
-        addFamilyMember(headB, "小红", MEMBER_B_PHONE, "女儿");
+        formFamily(headA, memberA, "小明", MEMBER_A_PHONE);
+        formFamily(headB, memberB, "小红", MEMBER_B_PHONE);
+    }
+
+    /**
+     * Puts {@code member} into {@code head}'s family. Default: the legacy way, the head
+     * lists the member's phone. Suites for the family-entity model override this with
+     * the invite + confirm flow.
+     */
+    void formFamily(Session head, Session member, String memberName, String memberPhone) throws Exception {
+        addFamilyMember(head, memberName, memberPhone, "儿子");
     }
 
     // ------------------------------------------------------------- API calls
