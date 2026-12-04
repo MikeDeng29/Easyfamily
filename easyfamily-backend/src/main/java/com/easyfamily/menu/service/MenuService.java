@@ -126,7 +126,15 @@ public class MenuService {
 
     /** Guest city menu: shared by everyone, cached per city and week. */
     public WeeklyMenuResponse getCityMenu(String city, String weekOf) {
-        String normalized = CityNames.normalize(city);
+        String raw = city;
+        if (raw != null && raw.contains("%")) {
+            try {
+                raw = java.net.URLDecoder.decode(raw, java.nio.charset.StandardCharsets.UTF_8);
+            } catch (IllegalArgumentException ignored) {
+                // leave as is; normalize() rejects it
+            }
+        }
+        String normalized = CityNames.normalize(raw);
         if (normalized == null || !CityNames.SUPPORTED.contains(normalized)) {
             throw new BusinessException("MENU_CITY_NOT_SUPPORTED", "city not supported");
         }

@@ -80,14 +80,11 @@ public class DeviceService {
         String status = (String) row.get("status");
         if ("BOUND".equals(status)) {
             String deviceId = (String) row.get("device_id");
-            // The token is handed out once; afterwards the code is retired.
-            int n = jdbc.update("UPDATE family_device SET token_issued = 1, pairing_code = NULL, poll_secret = NULL"
-                    + " WHERE device_id = ? AND token_issued = 0", deviceId);
-            if (n == 0) {
-                throw new BusinessException("DEVICE_PAIRING_INVALID", "token already issued");
-            }
             String familyId = (String) row.get("family_id");
-            return new PairingStatus("BOUND", jwtService.issueDeviceToken(deviceId), familyId, access.familyName(familyId));
+            // The token is handed out once; later polls only see BOUND.
+            int n = jdbc.update("UPDATE family_device SET token_issued = 1 WHERE device_id = ? AND token_issued = 0", deviceId);
+            String token = n == 0 ? null : jwtService.issueDeviceToken(deviceId);
+            return new PairingStatus("BOUND", token, familyId, access.familyName(familyId));
         }
         if (expired(row)) {
             return new PairingStatus("EXPIRED", null, null, null);
