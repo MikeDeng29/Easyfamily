@@ -40,7 +40,7 @@ struct PreferencesView: View {
         .navigationTitle("饮食偏好")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showCityPicker) {
-            CityPickerView(cities: cities, current: prefs?.city) { city in
+            CityPickerView(cities: $cities, current: prefs?.city) { city in
                 Task { await save(city: city, cuisines: prefs?.cuisines ?? []) }
             }
         }
@@ -114,7 +114,10 @@ struct PreferencesView: View {
 
 /// City list with search; used by 饮食偏好 and the guest menu.
 struct CityPickerView: View {
-    let cities: [String]
+    // Binding, not a value: the sheet closure that builds this view is not re-run when
+    // the caller's @State changes (it is not read in the caller's body), so a
+    // value captured before the async load finishes would stay empty.
+    @Binding var cities: [String]
     let current: String?
     var showLocate = false
     var onLocate: (() -> Void)? = nil

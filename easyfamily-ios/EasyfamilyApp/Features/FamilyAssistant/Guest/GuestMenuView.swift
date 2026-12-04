@@ -58,7 +58,7 @@ struct GuestMenuView: View {
                 }
             }
             .sheet(isPresented: $showCityPicker) {
-                CityPickerView(cities: cities, current: city, showLocate: true, onLocate: { Task { await locate() } }) { pick($0) }
+                CityPickerView(cities: $cities, current: city, showLocate: true, onLocate: { Task { await locate() } }) { pick($0) }
             }
             .sheet(item: $loginPrompt) { prompt in
                 GuestLoginSheet(intent: prompt.intent) {
