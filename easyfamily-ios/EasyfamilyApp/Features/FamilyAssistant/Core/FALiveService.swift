@@ -138,6 +138,10 @@ final class FALiveService: FAService {
 
     func myInvites() async throws -> [FAInvite] { try await call("GET", "/api/v1/invites/mine") }
 
+    func invitePreview(code: String) async throws -> FAInvite {
+        try await call("GET", "/api/v1/public/invites/\(esc(code))")
+    }
+
     func acceptInvite(code: String, setDefault: Bool) async throws -> FAFamilyDetail {
         try await call("POST", "/api/v1/invites/\(esc(code))/accept", body: ["setDefault": setDefault])
     }

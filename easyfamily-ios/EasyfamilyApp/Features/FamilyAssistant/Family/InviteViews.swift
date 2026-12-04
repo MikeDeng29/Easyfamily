@@ -311,6 +311,7 @@ struct DevicesView: View {
     @State private var binding = false
     @State private var unbindTarget: FADevice?
     @State private var toast: FAToastState?
+    @State private var scanning = false
 
     var body: some View {
         List {
@@ -335,7 +336,13 @@ struct DevicesView: View {
 
             if family?.iAmHead == true {
                 Section {
-                    TextField("iPad 上显示的 6 位数字", text: $code)
+                    if PairingScannerView.isAvailable {
+                        Button { scanning = true } label: {
+                            Label("扫 iPad 上的二维码", systemImage: "qrcode.viewfinder")
+                        }
+                        .disabled(binding)
+                    }
+                    TextField("或者填 iPad 上显示的 6 位数字", text: $code)
                         .keyboardType(.numberPad)
                         .font(.system(size: 20, weight: .semibold).monospacedDigit())
                     Button(binding ? "正在绑定…" : "绑定") { Task { await bind() } }
@@ -343,7 +350,7 @@ struct DevicesView: View {
                 } header: {
                     Text("添加家庭设备")
                 } footer: {
-                    Text("在 iPad 上打开 easyFamily，点“设为家庭共享设备”，把屏幕上的 6 位数字填在这里。")
+                    Text("在 iPad 上打开 easyFamily，点“设为家庭共享设备”，扫屏幕上的二维码，或者把 6 位数字填在这里。")
                 }
             }
         }
@@ -354,6 +361,12 @@ struct DevicesView: View {
             Button("解绑", role: .destructive) { Task { await unbind(d) } }
         } message: { _ in Text("解绑后这台 iPad 马上看不到家庭菜单。") }
         .faToast($toast)
+        .fullScreenCover(isPresented: $scanning) {
+            PairingScannerView { scanned in
+                code = scanned
+                Task { await bind() }
+            }
+        }
         .task { await load() }
     }
 

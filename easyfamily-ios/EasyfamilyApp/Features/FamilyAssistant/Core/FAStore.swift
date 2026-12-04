@@ -29,8 +29,9 @@ final class FamilyContext: ObservableObject {
             let postponed = Set(UserDefaults.standard.stringArray(forKey: "fa.postponedInvites") ?? [])
             let invites = ((try? await service.myInvites()) ?? []).filter { !postponed.contains($0.code) }
             if inviteGate == nil {
-                inviteGate = !invites.isEmpty
-                pendingInvites = invites
+                // Keep an invite opened from a link (offerInvite) ahead of the ones found here.
+                pendingInvites += invites.filter { inv in !pendingInvites.contains { $0.code == inv.code } }
+                inviteGate = !pendingInvites.isEmpty
             }
         }
         if inviteGate == true { return }
@@ -54,6 +55,18 @@ final class FamilyContext: ObservableObject {
         pendingInvites = []
         await load()
         menuChanged()
+    }
+
+    /// An invite link was opened (WeChat or `easyfamily://invite/`): show it in the invitation
+    /// prompt, even if it was postponed before.
+    func offerInvite(code: String) async throws {
+        let inv = try await service.invitePreview(code: code)
+        guard inv.status == "PENDING" else { throw FAError.code("INVITE_INVALID", FAErrorText.text(for: "INVITE_INVALID")!) }
+        if let fid = inv.familyId, families.contains(where: { $0.familyId == fid }) {
+            throw FAError.code("FAMILY_ALREADY_MEMBER", FAErrorText.text(for: "FAMILY_ALREADY_MEMBER")!)
+        }
+        pendingInvites.removeAll { $0.code == inv.code }
+        pendingInvites.insert(inv, at: 0)
     }
 
     func ensureLoaded() async {

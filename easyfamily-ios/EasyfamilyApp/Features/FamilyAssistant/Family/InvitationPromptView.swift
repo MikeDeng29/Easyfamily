@@ -26,7 +26,7 @@ struct InvitationPromptView: View {
                         .faCard()
                     }
                     if let error { Text(error).font(.system(size: 13)).foregroundColor(AppPalette.error) }
-                    Button("以后再说，先建我自己的家") {
+                    Button(context.families.isEmpty ? "以后再说，先建我自己的家" : "以后再说") {
                         Task { await context.finishInvites(postponed: context.pendingInvites.map(\.code)) }
                     }
                     .font(.system(size: 14, weight: .semibold)).foregroundColor(FAColor.accent).frame(maxWidth: .infinity, minHeight: 44)

@@ -573,6 +573,17 @@ final class FAMockService: FAService {
         return sync { invitesToMe.filter { (FACalendar.parseLocal($0.expiresAt) ?? .distantFuture) > FACalendar.now() } }
     }
 
+    func invitePreview(code: String) async throws -> FAInvite {
+        await pause()
+        if let inv = invitesToMe.first(where: { $0.code == code }) { return inv }
+        // Any other code: pretend it is a fresh invite from 王阿姨, so links can be tried in the Simulator.
+        let inv = FAInvite(code: code, inviteUrl: nil, familyId: nil, familyName: "王家", memberId: nil, displayName: "外甥",
+                           inviterName: "王阿姨", phoneMasked: nil, status: "PENDING",
+                           expiresAt: FACalendar.formatLocal(FACalendar.now().addingTimeInterval(23 * 3600)))
+        invitesToMe.append(inv)
+        return inv
+    }
+
     func acceptInvite(code: String, setDefault: Bool) async throws -> FAFamilyDetail {
         await pause()
         return try sync {

@@ -24,6 +24,8 @@ protocol FAService: AnyObject {
     func familyInvites(_ familyId: String) async throws -> [FAInvite]
     func revokeInvite(_ familyId: String, code: String) async throws
     func myInvites() async throws -> [FAInvite]
+    /// Public preview of an invite link (no login needed).
+    func invitePreview(code: String) async throws -> FAInvite
     func acceptInvite(code: String, setDefault: Bool) async throws -> FAFamilyDetail
     func declineInvite(code: String) async throws
 

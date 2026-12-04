@@ -4,6 +4,8 @@ struct MainTabView: View {
     @State private var selectedTab: Int = 0
     @StateObject private var familyContext: FamilyContext
     @State private var guestIntentMessage: FAToastState?
+    @ObservedObject private var links = FADeepLinkCenter.shared
+    @State private var bindCode: String?
 
     @MainActor
     init(session: AuthSession) {
@@ -30,9 +32,55 @@ struct MainTabView: View {
         .sheet(isPresented: Binding(get: { !familyContext.pendingInvites.isEmpty }, set: { _ in })) {
             InvitationPromptView().environmentObject(familyContext)
         }
-        .task { await familyContext.load() }
+        .alert(bindTitle, isPresented: Binding(get: { bindCode != nil }, set: { if !$0 { bindCode = nil } })) {
+            Button("取消", role: .cancel) { bindCode = nil }
+            Button("绑定") { if let c = bindCode { Task { await bindDevice(c) } } }
+        } message: {
+            Text("绑定后，这台 iPad 一直显示家里的菜单，直到户主解绑。")
+        }
+        .task {
+            // A link that opened the app before login: an invite goes into the invitation prompt
+            // before families load, so no family of my own is created first.
+            if links.pending == nil, let later = links.afterLogin { links.pending = later }
+            links.afterLogin = nil
+            if case .invite(let code) = links.pending {
+                links.pending = nil
+                do { try await familyContext.offerInvite(code: code) } catch { guestIntentMessage = FAToastState(text: error.faMessage) }
+            }
+            await familyContext.load()
+            if links.pending != nil { await handle(links.pending) }
+        }
+        .onChange(of: links.pending) { _, link in Task { await handle(link) } }
         .onChange(of: familyContext.families.isEmpty) { _, empty in
             if !empty { Task { await finishGuestIntent() } }
+        }
+    }
+
+    private var bindTitle: String {
+        "把 iPad 绑定到「\(familyContext.current?.name ?? "我的家")」？"
+    }
+
+    private func handle(_ link: FADeepLink?) async {
+        guard let link else { return }
+        links.pending = nil
+        switch link {
+        case .invite(let code):
+            do { try await familyContext.offerInvite(code: code) } catch { guestIntentMessage = FAToastState(text: error.faMessage) }
+        case .bindDevice(let code):
+            await familyContext.ensureLoaded()
+            guard let family = familyContext.current else { return }
+            if family.iAmHead { bindCode = code } else { guestIntentMessage = FAToastState(text: "只有户主可以绑定家庭 iPad") }
+        }
+    }
+
+    private func bindDevice(_ code: String) async {
+        bindCode = nil
+        guard let family = familyContext.current else { return }
+        do {
+            let d = try await familyContext.service.bindDevice(family.familyId, pairingCode: code)
+            guestIntentMessage = FAToastState(text: "已绑定\(d.deviceName)")
+        } catch {
+            guestIntentMessage = FAToastState(text: error.faMessage)
         }
     }
 

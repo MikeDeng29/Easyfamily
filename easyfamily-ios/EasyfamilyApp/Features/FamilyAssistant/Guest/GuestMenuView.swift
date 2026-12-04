@@ -17,6 +17,10 @@ struct GuestMenuView: View {
     @State private var showLogin = false
     @State private var showBindDevice = false
     @State private var toast: FAToastState?
+    @ObservedObject private var links = FADeepLinkCenter.shared
+    @State private var inviteCode: InviteCode?
+
+    struct InviteCode: Identifiable { let id: String }
 
     private let service = FAServices.forGuest()
 
@@ -81,6 +85,27 @@ struct GuestMenuView: View {
             }
             .fullScreenCover(isPresented: $showBindDevice) {
                 DeviceBindView()
+            }
+            .sheet(item: $inviteCode) { invite in
+                GuestInviteSheet(code: invite.id, service: service, onLogin: {
+                    // Keep the link pending: after login it comes up in the invitation prompt.
+                    links.afterLogin = .invite(code: invite.id)
+                    inviteCode = nil
+                    showLogin = true
+                }, onClose: { inviteCode = nil })
+                .presentationDetents([.medium])
+            }
+            .onReceive(links.$pending) { link in
+                switch link {
+                case .invite(let code):
+                    links.pending = nil
+                    inviteCode = InviteCode(id: code)
+                case .bindDevice:
+                    // Left pending: binding runs once the 户主 has logged in.
+                    toast = FAToastState(text: "登录户主的账号后就能绑定这台 iPad", actionTitle: "登录") { showLogin = true }
+                case nil:
+                    break
+                }
             }
             .faToast($toast)
             .task(id: "\(city ?? "")-\(week)") { await load() }
