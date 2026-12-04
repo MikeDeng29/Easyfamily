@@ -19,7 +19,6 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.contains;
@@ -28,64 +27,15 @@ import static org.mockito.Mockito.doThrow;
 
 /**
  * Weekly menu behaviour that was implemented but had no integration test:
- * scenarios A9–A11, C4, C7–C9, D5–D8, E2, F1–F2 of the scenarios doc.
+ * scenarios C4, C7–C9, D5–D8, E2, F1–F2 of the scenarios doc. Families are
+ * formed by invite + confirm; the legacy phone-listing cases (A9–A11) moved to
+ * FamilyModelTest and FamilyModelMigratorTest.
  * Every test name starts with its scenario ID.
  */
-class WeeklyMenuBehaviourTest extends MenuIntegrationTestSupport {
+class WeeklyMenuBehaviourTest extends FamilyAssistantTestSupport {
 
     private String familyIdOf(Session s) throws Exception {
         return weekly(s, nextMonday).path("familyId").asText();
-    }
-
-    // ------------------------------------------------------------------
-    // A: family membership edge cases
-    // ------------------------------------------------------------------
-
-    @Nested
-    @DisplayName("A: family membership")
-    class Membership {
-
-        @Test
-        @DisplayName("A9: given one phone listed by two heads, when that user queries, then they see the family that listed them first")
-        void a9_phoneListedByTwoHeadsBelongsToEarliest() throws Exception {
-            String sharedPhone = "13900000050";
-            addFamilyMember(headA, "共享成员", sharedPhone, "亲戚");
-            jdbc.update("UPDATE family_members SET created_at = TIMESTAMPADD(MINUTE, -10, created_at) WHERE member_phone = ?",
-                    sharedPhone);
-            addFamilyMember(headB, "共享成员", sharedPhone, "亲戚");
-            addItem(headA, nextMonday, "LUNCH", "A家的菜");
-            addItem(headB, nextMonday, "LUNCH", "B家的菜");
-
-            JsonNode menu = weekly(login(sharedPhone), nextMonday);
-
-            assertEquals(familyIdOf(headA), menu.path("familyId").asText());
-            assertEquals(List.of("A家的菜"), dishNames(menu));
-        }
-
-        @Test
-        @DisplayName("A10: given a member who registers family members of their own, when they query, then they head their own family")
-        void a10_memberWhoListsOwnMembersBecomesHead() throws Exception {
-            addItem(headA, nextMonday, "LUNCH", "A家的菜");
-            addFamilyMember(memberA, "小明的孩子", "13900000060", "儿子");
-
-            JsonNode menu = weekly(memberA, nextMonday);
-
-            assertNotEquals(familyIdOf(headA), menu.path("familyId").asText());
-            assertTrue(allItems(menu).isEmpty(), "memberA no longer sees family A's menu");
-        }
-
-        @Test
-        @DisplayName("A11: given a head lists a phone before its owner ever logs in, when that person logs in, then they see the head's menu straight away")
-        void a11_listedBeforeFirstLoginSeesHeadsMenu() throws Exception {
-            String laterPhone = "13900000070";
-            addFamilyMember(headA, "外婆", laterPhone, "外婆");
-            addItem(headA, nextMonday, "DINNER", "外婆爱吃的鱼");
-
-            JsonNode menu = weekly(login(laterPhone), nextMonday);
-
-            assertEquals(familyIdOf(headA), menu.path("familyId").asText());
-            assertEquals(List.of("外婆爱吃的鱼"), dishNames(menu));
-        }
     }
 
     // ------------------------------------------------------------------
@@ -140,7 +90,7 @@ class WeeklyMenuBehaviourTest extends MenuIntegrationTestSupport {
             assertFalse(weekly(memberA, nextMonday).path("generated").asBoolean());
             JsonNode b = weekly(memberB, nextMonday);
             assertTrue(b.path("generated").asBoolean());
-            assertEquals(21, countSource(b, "AUTO"));
+            assertEquals(42, countSource(b, "AUTO"), "7 days x 3 meals x 2 dishes for a family of two");
         }
 
         @Test
@@ -240,7 +190,7 @@ class WeeklyMenuBehaviourTest extends MenuIntegrationTestSupport {
         void d6_memberDeletesSomeoneElsesDish() throws Exception {
             String byHead = addItemAndGetId(headA, nextMonday, "LUNCH", "户主加的菜");
             Session memberA2 = login("13900000003");
-            addFamilyMember(headA, "小芳", "13900000003", "女儿");
+            formFamily(headA, memberA2, "小芳", "13900000003");
             String byMember2 = addItemAndGetId(memberA2, nextMonday, "DINNER", "小芳加的菜");
 
             assertEquals("OK", deleteItem(memberA, byHead));
@@ -275,10 +225,10 @@ class WeeklyMenuBehaviourTest extends MenuIntegrationTestSupport {
 
             JsonNode menu = weekly(headA, nextMonday);
             List<JsonNode> lunch = itemsOf(menu, nextMonday, "LUNCH");
-            assertEquals(List.of("AUTO午餐0", "饺子"), lunch.stream().map(i -> i.path("dishName").asText()).toList(),
-                    "auto first, then the family's dish");
-            assertEquals(22, allItems(menu).size(), "21 auto + 1 manual");
-            assertEquals("AUTO午餐0；饺子", menu.path("days").get(0).path("lunch").asText());
+            assertEquals(List.of("W0lunch0", "W0lunch1", "饺子"), lunch.stream().map(i -> i.path("dishName").asText()).toList(),
+                    "auto dishes first, then the family's dish");
+            assertEquals(43, allItems(menu).size(), "42 auto + 1 manual");
+            assertEquals("W0lunch0；W0lunch1；饺子", menu.path("days").get(0).path("lunch").asText());
         }
     }
 
@@ -348,7 +298,7 @@ class WeeklyMenuBehaviourTest extends MenuIntegrationTestSupport {
     class MenuCity {
 
         @Test
-        @DisplayName("F1: given the head has a city, then the menu and prompt use it even when a member has another")
+        @DisplayName("F1: given no 饮食偏好 city, the head's profile city is used even when a member has another")
         void f1_headCityWins() throws Exception {
             setCity(memberA, "广州");
             setCity(headA, "杭州");
@@ -361,14 +311,15 @@ class WeeklyMenuBehaviourTest extends MenuIntegrationTestSupport {
         }
 
         @Test
-        @DisplayName("F2: given the head has no city, then the member's city is used")
-        void f2_memberCityFallback() throws Exception {
-            openProfile(headA);
-            setCity(memberA, "广州");
+        @DisplayName("F1/F4: given a 饮食偏好 city, then it wins over the head's profile city")
+        void f1_preferencesCityWins() throws Exception {
+            setCity(headA, "杭州");
+            ok(org.springframework.http.HttpMethod.PUT, "/api/v1/families/" + familyA + "/menu-preferences", headA,
+                    Map.of("city", "苏州", "cuisines", List.of()));
 
             menuService.generateWeekForFamily(familyIdOf(headA), nextMonday);
 
-            assertEquals("广州", weekly(headA, nextMonday).path("city").asText());
+            assertEquals("苏州", weekly(memberA, nextMonday).path("city").asText());
         }
 
         @Test

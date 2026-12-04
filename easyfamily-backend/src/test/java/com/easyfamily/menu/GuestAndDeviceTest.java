@@ -6,8 +6,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -31,7 +29,7 @@ class GuestAndDeviceTest extends FamilyAssistantTestSupport {
     class Guest {
 
         private JsonNode publicMenu(String city, java.time.LocalDate weekOf) throws Exception {
-            return call(HttpMethod.GET, "/api/v1/public/menu/weekly?city=" + URLEncoder.encode(city, StandardCharsets.UTF_8)
+            return call(HttpMethod.GET, "/api/v1/public/menu/weekly?city=" + city
                     + (weekOf == null ? "" : "&weekOf=" + weekOf), null, null);
         }
 
@@ -128,7 +126,8 @@ class GuestAndDeviceTest extends FamilyAssistantTestSupport {
             assertEquals(familyA, bound.path("familyId").asText());
             String token = bound.path("deviceToken").asText();
             assertFalse(token.isEmpty());
-            assertTrue(ok(HttpMethod.GET, poll, null, null).path("deviceToken").asText("").isEmpty(), "token returned once");
+            JsonNode again = call(HttpMethod.GET, poll, null, null);
+            assertTrue(again.path("data").path("deviceToken").asText("").isEmpty(), "token is handed out only once: " + again);
             return new Session(null, token);
         }
 
