@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>菜单已按人数调整</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C24E31;text-decoration:none}a:hover{color:#9E3D25}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FFFBFA;font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:56px 20px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <h1 style="margin:0;font-size:28px;font-weight:700;flex:1">家庭菜单</h1>
+      <a href="MealSettings.dc.html" style="min-height:44px;padding:0 12px;border-radius:22px;background:#fff;border:1.5px solid #E6E0EA;display:flex;align-items:center;gap:6px;font-size:13px;color:#2D2535">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C24E31" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c.8-3.5 3-5 6-5s5.2 1.5 6 5M15 14.5c2.5 0 4.3 1.3 5 4.5"/></svg>谁在家吃饭</a>
+      <a href="Add.dc.html" aria-label="添加菜品" style="width:44px;height:44px;border-radius:22px;background:#C24E31;display:flex;align-items:center;justify-content:center">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#F0EDF2;border-radius:14px">
+      <button aria-pressed="true" style="border:0;border-radius:11px;min-height:44px;background:#fff;color:#2D2535;box-shadow:0 1px 3px rgba(45,37,53,.12);font-size:15px"><b>本周</b> <span style="font-size:11px">11/30 – 12/6</span></button>
+      <button aria-pressed="false" style="border:0;border-radius:11px;min-height:44px;background:transparent;color:#5E5466;font-size:15px"><b>下周</b> <span style="font-size:11px">12/7 – 12/13</span></button>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow:hidden;padding:12px 20px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+      <button style="border:0;border-radius:12px;min-height:54px;background:#fff;color:#2D2535;font-size:11px">周一<br><b style="font-size:16px">30</b></button>
+      <button style="border:0;border-radius:12px;min-height:54px;background:#fff;color:#2D2535;font-size:11px">周二<br><b style="font-size:16px">1</b></button>
+      <button style="border:0;border-radius:12px;min-height:54px;background:#fff;color:#2D2535;font-size:11px">周三<br><b style="font-size:16px">2</b></button>
+      <button style="border:0;border-radius:12px;min-height:54px;background:#fff;color:#2D2535;font-size:11px">周四<br><b style="font-size:16px">3</b></button>
+      <button style="border:0;border-radius:12px;min-height:54px;background:#fff;color:#2D2535;font-size:11px">今<br><b style="font-size:16px">4</b></button>
+      <button aria-pressed="true" style="border:0;border-radius:12px;min-height:54px;background:#C24E31;color:#fff;font-size:11px">周六<br><b style="font-size:16px">5</b></button>
+      <button style="border:0;border-radius:12px;min-height:54px;background:#fff;color:#2D2535;font-size:11px">周日<br><b style="font-size:16px">6</b></button>
+    </div>
+
+    <div style="display:flex;gap:12px;background:#fff;border-radius:16px;padding:10px 14px 8px;box-shadow:0 1px 3px rgba(45,37,53,.08)">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:40px;height:40px;border-radius:12px;background:#FFF6E3;color:#8A5A00;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">早餐</div><span style="font-size:11px;color:#6F6478">4 人</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;font-size:15px">
+        <div style="min-height:28px;display:flex;align-items:center;border-bottom:1px solid #F4F1F5">葱油拌面</div>
+        <div style="min-height:28px;display:flex;align-items:center">牛奶</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;background:#fff;border-radius:16px;padding:10px 14px 8px;box-shadow:0 1px 3px rgba(45,37,53,.08)">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:40px;height:40px;border-radius:12px;background:#FFF0EB;color:#B2442A;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">午餐</div><span style="font-size:11px;color:#6F6478">4 人</span></div>
+      <div style="flex:1;display:flex;flex-direction:column;font-size:15px">
+        <div style="min-height:28px;display:flex;align-items:center;border-bottom:1px solid #F4F1F5">八宝辣酱</div>
+        <div style="min-height:28px;display:flex;align-items:center;border-bottom:1px solid #F4F1F5">鸡毛菜</div>
+        <div style="min-height:28px;display:flex;align-items:center">罗宋汤</div>
+      </div>
+    </div>
+
+    <div style="background:#fff;border-radius:16px;box-shadow:0 1px 3px rgba(45,37,53,.08);outline:2px solid #2E7D32;outline-offset:-2px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:8px;background:#E8F5E9;padding:8px 14px;font-size:13px;color:#1F5E23">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>
+        <span style="flex:1">已按 6 人调整 · 妈妈加了 2 位客人</span>
+        <a href="Main.dc.html" style="min-height:32px;display:flex;align-items:center;font-weight:700">撤销</a>
+      </div>
+      <div style="display:flex;gap:12px;padding:10px 14px 8px">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:2px"><div style="width:40px;height:40px;border-radius:12px;background:#F3EEFF;color:#6D3FD6;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center">晚餐</div><span style="font-size:11px;color:#2D2535;font-weight:700">6 人</span><span style="font-size:10px;color:#6F6478;text-decoration:line-through">4 人</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;font-size:15px">
+          <div style="min-height:28px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #F4F1F5"><span style="flex:1">砂锅鱼头豆腐</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:#FFF0EB;color:#B2442A">3 人喜欢 · 保留</span></div>
+          <div style="min-height:28px;display:flex;align-items:center;border-bottom:1px solid #F4F1F5">炒芥蓝</div>
+          <div style="min-height:28px;display:flex;align-items:center;border-bottom:1px solid #F4F1F5">椒盐排条</div>
+          <div style="min-height:28px;display:flex;align-items:center;gap:8px"><span style="flex:1;font-weight:700">白斩鸡</span><span style="font-size:11px;padding:2px 7px;border-radius:6px;background:#E8F5E9;color:#2E7D32">新增</span></div>
+          <div style="font-size:12px;color:#5E5466;padding:4px 0 2px">所有菜的食材已按 6 人份换算</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav aria-label="主导航" style="height:84px;box-sizing:border-box;padding:8px 12px 26px;background:#fff;border-top:1px solid #F0EDF2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+    <a href="Main.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#C24E31;font-weight:700">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1 1-1.5 1-3M12 7c0-1 1-1.5 1-3M16 7c0-1 1-1.5 1-3"/></svg>菜单</a>
+    <a href="Family.dc.html" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#6F6478">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>家庭</a>
+    <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#6F6478">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>助手</a>
+    <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#6F6478">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>我的</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

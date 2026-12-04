@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>户主位置与地区设置</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C24E31;text-decoration:none}a:hover{color:#9E3D25}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FFFBFA;font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;gap:16px;padding:52px 20px 24px;overflow:hidden">
+  <div style="display:flex;align-items:center;gap:8px">
+    <a href="Main.dc.html" aria-label="返回" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin-left:-12px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2D2535" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <h1 style="margin:0;font-size:20px;font-weight:700">菜单地区</h1>
+  </div>
+
+  <div style="border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(45,37,53,.08)">
+    <div style="height:132px;background:#EDE7E2;position:relative;display:flex;align-items:center;justify-content:center">
+      <svg width="390" height="132" viewBox="0 0 390 132" aria-hidden="true" style="position:absolute;inset:0"><path d="M0 90 C80 70 140 110 220 84 S340 60 390 72" stroke="#D9CFC8" stroke-width="10" fill="none"/><path d="M120 0 L150 132 M270 0 L250 132" stroke="#fff" stroke-width="6"/><path d="M0 40 H390" stroke="#fff" stroke-width="4"/></svg>
+      <div style="position:relative;width:56px;height:56px;border-radius:28px;background:rgba(255,123,92,.25);display:flex;align-items:center;justify-content:center">
+        <div style="width:18px;height:18px;border-radius:9px;background:#FF7B5C;border:3px solid #fff"></div>
+      </div>
+    </div>
+    <div style="padding:14px 16px;display:flex;align-items:center;gap:12px">
+      <div style="width:40px;height:40px;border-radius:20px;background:#F3EEFF;color:#6D3FD6;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none">户</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+        <div style="font-size:16px;font-weight:700">上海市 · 徐汇区</div>
+        <div style="font-size:12px;color:#6F6478">户主 Mike 的位置 · 12/4 09:30 更新</div>
+      </div>
+      <span style="font-size:11px;padding:3px 8px;border-radius:6px;background:#E8F5E9;color:#2E7D32">定位已开启</span>
+    </div>
+  </div>
+
+  <fieldset style="border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+    <legend style="font-size:13px;color:#6F6478;padding:0 0 8px">菜单按哪里推荐</legend>
+    <label style="display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid #C24E31;border-radius:16px;padding:12px 14px">
+      <input type="radio" name="mode" checked style="accent-color:#C24E31;width:20px;height:20px;margin:2px 0 0">
+      <span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">跟随户主位置</b><span style="font-size:12px;color:#5E5466;line-height:1.5">户主搬家或常驻城市变化后，下一周菜单自动换成当地口味和时令菜。</span></span>
+    </label>
+    <label style="display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #E6E0EA;border-radius:16px;padding:12px 14px">
+      <input type="radio" name="mode" style="accent-color:#C24E31;width:20px;height:20px;margin:2px 0 0">
+      <span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">手动选择城市</b><span style="font-size:12px;color:#5E5466;line-height:1.5">不开启定位也能用，例如按老家口味安排。</span></span>
+    </label>
+  </fieldset>
+
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:13px;color:#6F6478">当地口味（可多选）</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button aria-pressed="true" style="min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#C24E31;color:#fff;font-size:13px">本帮菜</button>
+      <button aria-pressed="true" style="min-height:36px;padding:0 14px;border-radius:999px;border:0;background:#C24E31;color:#fff;font-size:13px">江浙菜</button>
+      <button aria-pressed="false" style="min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #E6E0EA;background:#fff;color:#2D2535;font-size:13px">粤菜</button>
+      <button aria-pressed="false" style="min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #E6E0EA;background:#fff;color:#2D2535;font-size:13px">川湘菜</button>
+      <button aria-pressed="false" style="min-height:36px;padding:0 14px;border-radius:999px;border:1.5px solid #E6E0EA;background:#fff;color:#2D2535;font-size:13px">北方面食</button>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:flex-start;background:#F3EEFF;border-radius:14px;padding:12px 14px">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6D3FD6" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:1px"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    <div style="font-size:12px;line-height:1.6;color:#4B3F57">只使用<b>城市级</b>位置，不记录轨迹；仅户主的位置决定全家菜单地区，其他家庭成员无需开启定位。</div>
+  </div>
+
+  <div style="margin-top:auto;display:flex;flex-direction:column;gap:6px">
+    <div style="font-size:12px;color:#6F6478;text-align:center">未开启定位时：首页显示“设置菜单地区”提示卡，引导户主授权或手选城市</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

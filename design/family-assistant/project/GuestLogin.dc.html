@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>游客登录提示</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#C24E31;text-decoration:none}a:hover{color:#9E3D25}
+button,input{font-family:inherit}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FFFBFA;font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;position:relative;overflow:hidden">
+  <div aria-hidden="true" style="padding:56px 20px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:26px;font-weight:700">上海本周推荐</div>
+    <div style="height:66px;border-radius:16px;background:#F3EEFF"></div>
+    <div style="height:48px;border-radius:14px;background:#F0EDF2"></div>
+    <div style="height:52px;border-radius:12px;background:#fff"></div>
+    <div style="height:78px;border-radius:16px;background:#fff"></div>
+    <div style="height:108px;border-radius:16px;background:#fff"></div>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(45,37,53,.45);display:flex;flex-direction:column;justify-content:flex-end">
+    <div role="dialog" aria-labelledby="lt" style="background:#FFFBFA;border-radius:24px 24px 0 0;padding:10px 20px 30px;display:flex;flex-direction:column;gap:16px">
+      <div style="width:40px;height:5px;border-radius:3px;background:#D8D0DD;align-self:center"></div>
+      <div style="display:flex;justify-content:flex-end">
+        <a href="Guest.dc.html" aria-label="关闭" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:-8px -12px -24px 0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E5466" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </a>
+      </div>
+      <div style="width:64px;height:64px;border-radius:20px;background:#FFF0EB;display:flex;align-items:center;justify-content:center;align-self:center">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#C24E31" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1 1-1.5 1-3M12 7c0-1 1-1.5 1-3M16 7c0-1 1-1.5 1-3"/></svg>
+      </div>
+      <div style="text-align:center;display:flex;flex-direction:column;gap:6px">
+        <h1 id="lt" style="margin:0;font-size:20px;font-weight:700">登录后，全家一起定菜单</h1>
+        <p style="margin:0;font-size:13px;line-height:1.6;color:#5E5466">添加想吃的菜、给菜点喜欢，需要先登录并加入家庭。</p>
+      </div>
+      <ul style="margin:0;padding:14px 16px;list-style:none;background:#fff;border-radius:16px;display:flex;flex-direction:column;gap:10px;font-size:14px">
+        <li style="display:flex;gap:10px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>菜单按户主位置生成，全家共用一份</li>
+        <li style="display:flex;gap:10px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>家人添加的菜，所有人都能看到</li>
+        <li style="display:flex;gap:10px;align-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2E7D32" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex:none"><path d="M5 12l4 4 10-10"/></svg>记住全家口味，推荐越用越准</li>
+      </ul>
+      <a href="Main.dc.html" style="min-height:52px;border-radius:14px;background:#C24E31;color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center">手机号登录</a>
+      <a href="Guest.dc.html" style="min-height:44px;font-size:14px;color:#5E5466;display:flex;align-items:center;justify-content:center">先随便看看</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
