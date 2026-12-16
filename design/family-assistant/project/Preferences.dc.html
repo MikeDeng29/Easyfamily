@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>饮食偏好</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#B2442A;text-decoration:none}a:hover{color:#8E3520}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FFFBFA;font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:52px 20px 0;display:flex;align-items:center;gap:6px">
+    <a href="Main.dc.html" aria-label="返回菜单" style="width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;flex:none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2D2535" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div style="flex:1;display:flex;flex-direction:column">
+      <h1 style="margin:0;font-size:22px;font-weight:700;line-height:1.2">饮食偏好</h1>
+      <span style="font-size:13px;color:#6F6478">Mike 的家 · 户主设置，家人可以看</span>
+    </div>
+  </div>
+
+  <div style="flex:1;overflow:hidden;padding:16px 20px 24px;display:flex;flex-direction:column;gap:14px">
+    <section style="background:#fff;border-radius:18px;padding:6px 16px;box-shadow:0 1px 3px rgba(45,37,53,.08)">
+      <h2 style="margin:10px 0 2px;font-size:13px;font-weight:500;color:#6F6478">按哪个城市的时令和口味</h2>
+      <a href="#" style="display:flex;align-items:center;gap:10px;min-height:56px;color:#2D2535">
+        <span style="flex:1;display:flex;flex-direction:column">
+          <b style="font-size:17px">上海</b>
+          <span style="font-size:12px;color:#6F6478">家庭城市，可以手动换</span>
+        </span>
+        <span style="font-size:14px;color:#B2442A">换城市</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#B2442A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+      </a>
+    </section>
+
+    <section style="background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 3px rgba(45,37,53,.08);display:flex;flex-direction:column;gap:10px">
+      <h2 style="margin:0;font-size:16px;font-weight:700">喜欢的菜系 <span style="font-size:12px;font-weight:400;color:#6F6478">可多选</span></h2>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <span style="min-height:40px;padding:0 14px;border-radius:20px;background:#C24E31;color:#fff;font-size:14px;display:flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>本帮菜</span>
+        <span style="min-height:40px;padding:0 14px;border-radius:20px;background:#C24E31;color:#fff;font-size:14px;display:flex;align-items:center;gap:4px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>江浙菜</span>
+        <span style="min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #E6E0EA;font-size:14px;display:flex;align-items:center">粤菜</span>
+        <span style="min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #E6E0EA;font-size:14px;display:flex;align-items:center">川湘菜</span>
+        <span style="min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #E6E0EA;font-size:14px;display:flex;align-items:center">北方面食</span>
+        <span style="min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #E6E0EA;font-size:14px;display:flex;align-items:center">清淡家常</span>
+      </div>
+      <span style="font-size:12px;color:#6F6478">只选大类。具体哪道菜，家人可以直接在菜单里加。</span>
+    </section>
+
+    <section style="background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 1px 3px rgba(45,37,53,.08);display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px;min-height:44px">
+        <span style="flex:1;display:flex;flex-direction:column;gap:2px">
+          <b style="font-size:15px">户主换了城市，先问我</b>
+          <span style="font-size:12px;color:#6F6478;line-height:1.5">不会自动换。户主确认后才改家庭城市。</span>
+        </span>
+        <span role="switch" aria-checked="true" aria-label="户主换了城市先问我" style="width:52px;height:32px;border-radius:16px;background:#C24E31;position:relative;flex:none"><span style="position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:13px;background:#fff"></span></span>
+      </div>
+      <div style="border-radius:12px;background:#FFFBFA;border:1px solid #F0EDF2;padding:10px 12px;font-size:13px;line-height:1.6;color:#4B3F57">
+        <b style="color:#2D2535">改了城市以后</b><br>
+        本周不变；下周菜单按新城市重排，家人加的菜都保留。
+      </div>
+    </section>
+
+    <section style="border-radius:14px;background:#F3EEFF;padding:12px 14px;display:flex;gap:10px;align-items:flex-start">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6D3FD6" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      <div style="font-size:13px;line-height:1.6;color:#3E2F66">忌口和过敏写在每个人自己的资料里，生成菜单时会避开。<a href="#" style="color:#6D3FD6;font-weight:700">去我的资料</a></div>
+    </section>
+
+    <div style="font-size:12px;color:#6F6478;text-align:center">只用来选菜，不记录、不显示家人的位置</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

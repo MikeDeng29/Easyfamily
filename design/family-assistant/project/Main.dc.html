@@ -2,173 +2,179 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>家庭菜单首页</title>
+<title>家庭菜单</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-a{color:#C24E31;text-decoration:none}a:hover{color:#9E3D25}
+a{color:#B2442A;text-decoration:none}a:hover{color:#8E3520}
 button{font-family:inherit;cursor:pointer}
 </style>
 </helmet>
-<div style="width:390px;height:844px;box-sizing:border-box;background:#FFFBFA;font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;overflow:hidden;position:relative">
-  <div style="padding:56px 20px 0;display:flex;flex-direction:column;gap:12px">
-    <div style="display:flex;align-items:center;justify-content:space-between">
-      <h1 style="margin:0;font-size:28px;font-weight:700;flex:1">家庭菜单</h1>
-      <a href="MealSettings.dc.html" aria-label="谁在家吃饭" style="min-height:44px;padding:0 12px;margin-right:8px;border-radius:22px;background:#fff;border:1.5px solid #E6E0EA;display:flex;align-items:center;gap:6px;font-size:13px;color:#2D2535">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C24E31" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c.8-3.5 3-5 6-5s5.2 1.5 6 5M15 14.5c2.5 0 4.3 1.3 5 4.5"/></svg>谁在家吃饭
-      </a>
-      <a href="Add.dc.html" aria-label="添加菜品" style="width:44px;height:44px;border-radius:22px;background:{{accent}};display:flex;align-items:center;justify-content:center">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      </a>
+<div style="width:390px;height:1180px;box-sizing:border-box;background:#FFFBFA;font-family:'Noto Sans SC',system-ui,sans-serif;color:#2D2535;display:flex;flex-direction:column;overflow:hidden">
+  <div style="padding:52px 20px 0;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:6px">
+      <a href="Home.dc.html" aria-label="返回首页" style="width:44px;height:44px;margin-left:-12px;display:flex;align-items:center;justify-content:center;flex:none">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2D2535" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <h1 style="margin:0;font-size:22px;font-weight:700;line-height:1.2">家庭菜单</h1>
+        <span style="font-size:13px;color:#6F6478">Mike 的家</span>
+      </div>
+      <a href="MealSettings.dc.html" style="min-height:44px;padding:0 12px;border-radius:22px;background:#fff;border:1.5px solid #E6E0EA;display:flex;align-items:center;gap:6px;font-size:13px;color:#2D2535">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C24E31" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c.8-3.5 3-5 6-5s5.2 1.5 6 5M15 14.5c2.5 0 4.3 1.3 5 4.5"/></svg>谁在家吃饭</a>
+      <a href="Add.dc.html" aria-label="添加菜品" style="width:44px;height:44px;border-radius:22px;background:#C24E31;display:flex;align-items:center;justify-content:center;flex:none">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
     </div>
-    <a href="Location.dc.html" style="align-self:flex-start;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 10px;border-radius:999px;background:#FFF0EB;color:#2D2535;font-size:13px;min-height:32px;box-sizing:border-box">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C24E31" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-      <span>按户主位置 · <b>上海</b></span>
+    <a href="Preferences.dc.html" style="align-self:flex-start;display:flex;align-items:center;gap:6px;padding:0 12px;min-height:36px;border-radius:999px;background:#FFF0EB;color:#2D2535;font-size:13px">
+      <span>上海 · 本帮 / 江浙口味</span>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6F6478" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </a>
     <div role="tablist" aria-label="选择周" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#F0EDF2;border-radius:14px">
       <sc-for list="{{weeks}}" as="w" hint-placeholder-count="2">
         <button role="tab" aria-selected="{{w.on}}" onClick="{{w.pick}}" style="{{w.style}}">
           <span style="font-size:15px;font-weight:700;display:block">{{w.label}}</span>
-          <span style="font-size:11px;display:block">{{w.range}}</span>
+          <span style="font-size:12px;display:block">{{w.range}}</span>
         </button>
       </sc-for>
     </div>
   </div>
 
-  <div style="flex:1;overflow:hidden;padding:14px 20px 0;display:flex;flex-direction:column;gap:12px">
-    <div style="background:#FFF6E3;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 2v20M4.9 7l14.2 10M19.1 7L4.9 17"/></svg>
-      <div style="display:flex;flex-direction:column;gap:2px">
-        <div style="font-size:14px;font-weight:700">{{season.title}}</div>
-        <div style="font-size:12px;line-height:1.5;color:#5E5466">{{season.text}}</div>
-      </div>
-    </div>
+  <div style="flex:1;overflow:hidden;padding:12px 20px 24px;display:flex;flex-direction:column;gap:12px">
+    <div style="background:#FFF6E3;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.5;color:#4B3F57"><b style="color:#2D2535">{{season.title}}</b> · {{season.text}}</div>
 
     <sc-if value="{{pending}}" hint-placeholder-val="{{ false }}">
-      <div style="background:#fff;border:1.5px dashed #D8D0DD;border-radius:16px;padding:8px 14px;font-size:12px;line-height:1.5;color:#5E5466">下周菜单将于 <b style="color:#2D2535">本周日 15:00</b> 自动生成。以下为预览草稿，生成前可先添加想吃的菜。</div>
+      <div style="background:#fff;border:1.5px dashed #D8D0DD;border-radius:18px;padding:18px 16px;display:flex;flex-direction:column;gap:12px">
+        <b style="font-size:17px">下周菜单待生成</b>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:#4B3F57">周日 12/6 15:00 会自动生成。现在生成，会按“谁在家吃饭”里登记的人数，以及下面已经加的菜来排。</p>
+        <button onClick="{{generate}}" style="min-height:48px;border:0;border-radius:14px;background:#C24E31;color:#fff;font-size:16px;font-weight:700">现在生成</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:13px;color:#6F6478">已经加的菜（会算进那一餐的道数）</div>
+        <div style="background:#fff;border-radius:14px;padding:4px 14px;display:flex;align-items:center;gap:8px;min-height:52px">
+          <span style="flex:1;font-size:15px">清蒸大闸蟹</span>
+          <span style="font-size:12px;color:#6F6478">周六 12/12 晚餐</span>
+          <span style="font-size:12px;padding:2px 7px;border-radius:6px;background:#E8F5E9;color:#2E7D32">家人添加 · Mike</span>
+        </div>
+        <a href="Add.dc.html" style="min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:700">+ 再加一道想吃的菜</a>
+      </div>
     </sc-if>
 
-    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
-      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
-        <button onClick="{{d.pick}}" aria-pressed="{{d.on}}" style="{{d.style}}">
-          <span style="font-size:11px;display:block">{{d.wd}}</span>
-          <span style="font-size:16px;font-weight:700;display:block">{{d.date}}</span>
-          <span style="{{d.dot}}"></span>
-        </button>
-      </sc-for>
-    </div>
+    <sc-if value="{{showWeek}}" hint-placeholder-val="{{ true }}">
+      <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px">
+        <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+          <button onClick="{{d.pick}}" aria-pressed="{{d.on}}" aria-label="{{d.aria}}" style="{{d.style}}">
+            <span style="font-size:12px;display:block">{{d.wd}}</span>
+            <span style="font-size:16px;font-weight:700;display:block">{{d.date}}</span>
+          </button>
+        </sc-for>
+      </div>
 
-    <div style="display:flex;flex-direction:column;gap:10px">
       <sc-for list="{{meals}}" as="m" hint-placeholder-count="3">
-        <div style="display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:10px 14px 8px;box-shadow:0 1px 3px rgba(45,37,53,.08)">
-          <div style="display:flex;flex-direction:column;align-items:center;gap:2px;flex:none">
-            <div style="{{m.badge}}">{{m.meal}}</div>
-            <a href="MealSettings.dc.html" style="font-size:11px;color:#6F6478;min-height:24px;display:flex;align-items:center">{{m.count}}</a>
+        <section style="background:#fff;border-radius:16px;padding:4px 6px 4px 14px;box-shadow:0 1px 3px rgba(45,37,53,.08)">
+          <div style="display:flex;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid #F0EDF2">
+            <h2 style="margin:0;font-size:15px;font-weight:700">{{m.meal}}</h2>
+            <span style="font-size:13px;color:#6F6478;flex:1">{{m.count}}</span>
+            <a href="MealSettings.dc.html" aria-label="{{m.peopleAria}}" style="min-height:44px;padding:0 8px;display:flex;align-items:center;gap:2px;font-size:13px">{{m.people}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
           </div>
-          <div style="flex:1;min-width:0;display:flex;flex-direction:column">
-            <sc-for list="{{m.dishes}}" as="x" hint-placeholder-count="3">
-              <a href="Detail.dc.html" style="{{x.row}}">
-                <span style="flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{x.name}}</span>
+          <sc-if value="{{m.adjusted}}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;align-items:center;gap:8px;margin:8px 8px 4px 0;padding:0 0 0 10px;border-radius:10px;background:#F3EEFF;color:#4B2A9E;font-size:13px">
+              <span style="flex:1">已按 6 人调整，加了 2 道</span>
+              <a href="Adjusted.dc.html" style="min-height:40px;min-width:44px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#6D3FD6">撤销</a>
+            </div>
+          </sc-if>
+          <sc-for list="{{m.dishes}}" as="x" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:6px;min-height:48px">
+              <a href="Detail.dc.html" style="flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:8px;color:#2D2535">
+                <span style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{x.name}}</span>
                 <sc-if value="{{x.hasTag}}" hint-placeholder-val="{{ false }}"><span style="{{x.tagStyle}}">{{x.tag}}</span></sc-if>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="{{x.heart}}" stroke="#C24E31" stroke-width="2" aria-hidden="true" style="flex:none"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
               </a>
-            </sc-for>
-          </div>
-        </div>
+              <button onClick="{{x.toggle}}" aria-pressed="{{x.likedStr}}" aria-label="{{x.aria}}" style="min-width:52px;height:44px;border:0;border-radius:22px;background:transparent;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:#6F6478">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="{{x.fill}}" stroke="#C24E31" stroke-width="2" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>{{x.likes}}
+              </button>
+            </div>
+          </sc-for>
+        </section>
       </sc-for>
-    </div>
+    </sc-if>
   </div>
-
-  <nav aria-label="主导航" style="height:84px;box-sizing:border-box;padding:8px 12px 26px;background:#fff;border-top:1px solid #F0EDF2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
-    <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#C24E31;font-weight:700">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-1 1-1.5 1-3M12 7c0-1 1-1.5 1-3M16 7c0-1 1-1.5 1-3"/></svg>菜单</a>
-    <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#6F6478">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/></svg>家庭</a>
-    <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#6F6478">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>助手</a>
-    <a href="#" style="display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#6F6478">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>我的</a>
-  </nav>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#C24E31","options":["#C24E31","#FF7B5C","#7C3AED","#2E7D32"]},"startWeek":{"editor":"enum","options":["本周","下周"],"default":"本周"},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"startWeek":{"editor":"enum","options":["本周","下周"],"default":"本周"},"$preview":{"width":390,"height":1180}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { week: null, day: null }; }
+  constructor(p) { super(p); this.state = { week: null, day: null, nextGenerated: false, liked: {}, };
+  }
   renderVals() {
-    const accent = this.props.accent ?? '#C24E31';
     const week = this.state.week ?? ((this.props.startWeek ?? '本周') === '下周' ? 1 : 0);
     const W = [
-      { label: '本周', range: '11/30 – 12/6', start: 30, mon: 11, today: 4,
-        season: { title: '初冬 · 上海本地时令', text: '湿冷天气，多安排温补汤品；时令有冬笋、塔菜、草头、黄芽菜。' },
+      { range: '11/30 – 12/6', dates: ['30', '1', '2', '3', '4', '5', '6'], today: 4,
+        season: { title: '初冬 · 上海时令', text: '冬笋、塔菜、草头、黄芽菜；天气湿冷，多安排热汤。' },
+        ppl: [[4, 1, 4], [4, 1, 4], [4, 1, 4], [4, 1, 4], [4, 1, 4], [4, 4, 6], [4, 4, 4]],
         d: [
-          ['菜肉馄饨 · 茶叶蛋', '本帮红烧肉 · 清炒草头 · 紫菜蛋汤', '黄芽菜炒年糕 · 葱油芋艿 · 萝卜排骨汤'],
-          ['粢饭团 · 豆浆', '葱烤鲫鱼 · 塔菜冬笋 · 番茄蛋汤', '番茄牛腩 · 蒜蓉菠菜 · 米饭'],
-          ['小笼包 · 小米粥', '油爆虾 · 蒜蓉西兰花 · 冬瓜汤', '腌笃鲜 · 香干马兰头 · 清炒鸡毛菜'],
-          ['鸡蛋饼 · 牛奶', '糖醋小排 · 炒青菜 · 豆腐汤', '萝卜炖羊肉 · 凉拌木耳 · 炒豆苗'],
-          ['生煎包 · 豆浆', '冬笋腌笃鲜 · 糖醋小排 · 清炒塔菜', '雪菜黄鱼面 · 油焖笋 · 拌黄瓜'],
-          ['葱油拌面 · 牛奶', '八宝辣酱 · 鸡毛菜 · 罗宋汤', '砂锅鱼头豆腐 · 炒芥蓝 · 椒盐排条'],
-          ['酒酿圆子 · 葱油饼', '白斩鸡 · 油焖茭白 · 冬瓜汤', '家常火锅 · 时蔬拼盘 · 年糕']
+          [['菜肉馄饨', '豆浆'], ['番茄炒蛋', '清炒草头|时令'], ['清蒸鲈鱼', '香干马兰头|本地', '蒜蓉西兰花', '冬瓜海带汤']],
+          [['粢饭团', '牛奶'], ['肉末蒸蛋', '炒青菜'], ['白斩鸡|本地', '家常豆腐', '清炒塔菜|时令', '番茄蛋汤']],
+          [['小笼包', '小米粥'], ['虾仁豆腐羹', '蒜蓉菠菜'], ['腌笃鲜|fam:妈妈', '油焖茭白', '清炒鸡毛菜', '葱油芋艿']],
+          [['鸡蛋饼', '豆浆'], ['清蒸鳕鱼', '炒豆苗'], ['萝卜炖牛腩', '蟹粉豆腐|本地', '凉拌木耳', '冬瓜虾皮汤']],
+          [['生煎包', '豆浆'], ['冬笋鸡丝羹|时令', '蒜蓉生菜'], ['雪菜黄鱼|本地', '油焖笋|时令', '糖醋藕片', '番茄豆腐汤']],
+          [['葱油拌面', '牛奶'], ['油爆虾|本地', '韭黄炒蛋', '炒芥蓝', '番茄土豆汤'], ['砂锅鱼头豆腐', '红烧鸡翅', '清炒荷兰豆', '拌三丝', '白灼基围虾|new', '蒜蓉娃娃菜|new']],
+          [['酒酿圆子', '葱油饼'], ['本帮红烧肉|本地', '素鸡', '酒香草头|时令', '腐竹青菜汤'], ['菌菇鸡汤', '清炒虾仁', '蚝油生菜', '葱烤年糕']]
         ] },
-      { label: '下周', range: '12/7 – 12/13', start: 7, mon: 12, today: -1,
-        season: { title: '大雪 · 宜温补', text: '12/7 大雪节气。推荐羊肉、萝卜、山药等温补食材，配本地冬季蔬菜。' },
+      { range: '12/7 – 12/13', dates: ['7', '8', '9', '10', '11', '12', '13'], today: -1,
+        season: { title: '大雪 · 12/7', text: '宜温补：萝卜、山药、羊肉；配本地冬季蔬菜。' },
+        ppl: [[4, 1, 4], [3, 1, 3], [3, 1, 3], [4, 1, 4], [4, 1, 4], [4, 4, 4], [4, 4, 4]],
         d: [
-          ['山药小米粥 · 菜包', '红烧羊肉 · 清炒塔菜 · 紫菜汤', '萝卜丝鲫鱼汤 · 葱油豆腐 · 炒青菜'],
-          ['菜肉包 · 豆浆', '冬笋炒肉片 · 青菜 · 番茄蛋汤', '咸肉菜饭 · 排骨汤 · 拌黄瓜'],
-          ['白粥 · 酱瓜 · 咸鸭蛋', '红烧带鱼 · 蒜苗炒肉 · 冬瓜汤', '山药排骨汤 · 炒豆苗 · 油焖笋'],
-          ['葱油饼 · 牛奶', '蟹粉豆腐 · 炒芥蓝 · 罗宋汤', '当归羊肉汤 · 清炒草头 · 米饭'],
-          ['小馄饨 · 茶叶蛋', '本帮熏鱼 · 草头 · 豆腐汤', '黄豆猪蹄汤 · 蒜蓉菠菜 · 葱烤鲫鱼'],
-          ['油条 · 豆浆', '红烧狮子头 · 黄芽菜 · 紫菜汤', '酸菜鱼 · 干煸豆角 · 米饭'],
-          ['甜酒酿蛋 · 烧卖', '白切羊肉 · 冬笋 · 鸡汤', '羊肉火锅 · 时蔬拼盘 · 年糕']
+          [['山药小米粥', '菜包'], ['鸡蛋羹', '清炒塔菜|时令'], ['红烧带鱼', '葱油豆腐', '炒青菜', '萝卜丝鲫鱼汤']],
+          [['菜肉包', '豆浆'], ['鱼片粥', '白灼菜心'], ['冬笋炒鸡片|时令', '蒜蓉菠菜', '番茄蛋汤']],
+          [['白粥', '茶叶蛋'], ['肉末豆腐', '炒豆苗'], ['清蒸鲳鱼', '油焖笋|时令', '山药鸡汤']],
+          [['葱油饼', '牛奶'], ['虾仁蒸蛋', '清炒草头|时令'], ['当归羊肉汤', '蟹粉豆腐|本地', '清炒芥蓝', '凉拌海蜇']],
+          [['小馄饨', '茶叶蛋'], ['鸡丝面', '拌菠菜'], ['本帮熏鱼|本地', '香菇菜心', '黄豆芽炒粉丝', '紫菜虾皮汤']],
+          [['油条', '豆浆'], ['红烧狮子头|本地', '黄芽菜炖粉丝', '清炒荷兰豆', '冬瓜汤'], ['清蒸大闸蟹|fam:Mike', '白切鸡', '素炒三丝', '鸡毛菜汤']],
+          [['甜酒酿蛋', '烧卖'], ['葱烤鲫鱼|本地', '香干芹菜', '炒青菜', '菌菇汤'], ['白切羊肉', '韭菜炒蛋', '蒜蓉西兰花', '萝卜汤']]
         ] }
     ][week];
+    const pending = week === 1 && !this.state.nextGenerated;
     const day = this.state.day ?? (W.today >= 0 ? W.today : 0);
-    const wds = ['一', '二', '三', '四', '五', '六', '日'];
-    const tab = (on) => 'border:0;border-radius:11px;padding:6px 0;min-height:44px;' + (on ? 'background:#fff;color:#2D2535;box-shadow:0 1px 3px rgba(45,37,53,.12)' : 'background:transparent;color:#5E5466');
-    const weeks = ['本周', '下周'].map((l, i) => ({ label: l, range: i === 0 ? '11/30 – 12/6' : '12/7 – 12/13', on: String(i === week), style: tab(i === week), pick: () => this.setState({ week: i, day: null }) }));
+    const wds = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+    const tab = (on) => 'border:0;border-radius:11px;padding:4px 0;min-height:48px;' + (on ? 'background:#fff;color:#2D2535;box-shadow:0 1px 3px rgba(45,37,53,.12)' : 'background:transparent;color:#5E5466');
+    const weeks = ['本周', '下周'].map((l, i) => ({ label: l + (i === 1 && !this.state.nextGenerated ? ' · 待生成' : ''), range: i === 0 ? '11/30 – 12/6' : '12/7 – 12/13', on: String(i === week), style: tab(i === week), pick: () => this.setState({ week: i, day: null }) }));
     const days = wds.map((wd, i) => {
-      const n = W.start + i; const dt = W.mon === 11 && n > 30 ? n - 30 : n;
-      const on = i === day; const isToday = i === W.today;
-      return { wd: (isToday ? '今' : '周' + wd), date: String(dt), on: String(on),
-        style: 'border:0;border-radius:12px;padding:6px 0 4px;min-height:58px;display:flex;flex-direction:column;align-items:center;gap:1px;' + (on ? 'background:' + accent + ';color:#fff' : 'background:#fff;color:#2D2535'),
-        dot: 'width:4px;height:4px;border-radius:2px;margin-top:2px;background:' + (i === 2 && week === 0 ? (on ? '#fff' : '#2E7D32') : 'transparent'),
+      const on = i === day; const past = W.today >= 0 && i < W.today;
+      return { wd: i === W.today ? '今天' : wd, date: W.dates[i], on: String(on), aria: wd + ' ' + W.dates[i] + (past ? '，已过去' : ''),
+        style: 'border:0;border-radius:12px;min-height:56px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;' + (on ? 'background:#C24E31;color:#fff' : past ? 'background:#F4F1F5;color:#6F6478' : 'background:#fff;color:#2D2535'),
         pick: () => this.setState({ day: i }) };
     });
-    const meals = ['早餐', '午餐', '晚餐'];
-    const badgeBg = ['#FFF6E3', '#FFF0EB', '#F3EEFF'];
-    const badgeFg = ['#8A5A00', '#B2442A', '#6D3FD6'];
-    const tagStyle = (bg, fg) => 'font-size:11px;padding:2px 7px;border-radius:6px;background:' + bg + ';color:' + fg;
-    const tagFor = (mi, di) => {
-      if (week === 0 && day === 2 && mi === 2 && di === 0) return ['家人添加 · 妈妈', '#E8F5E9', '#2E7D32'];
-      if (mi === 1 && di === 0 && day < 5) return ['奶奶 1 人', '#FFF6E3', '#8A5A00'];
-      if (mi === 1 && di === 0) return ['上海本地', '#FFF0EB', '#B2442A'];
-      if (mi === 2 && di === 0) return ['时令', '#E8F5E9', '#2E7D32'];
-      return null;
+    const tagStyle = (bg, fg) => 'flex:none;font-size:12px;padding:2px 7px;border-radius:6px;background:' + bg + ';color:' + fg;
+    const tagOf = (t) => {
+      if (!t) return null;
+      if (t.startsWith('fam:')) return ['家人添加 · ' + t.slice(4), '#E8F5E9', '#2E7D32'];
+      if (t === 'new') return ['新增', '#F3EEFF', '#6D3FD6'];
+      return [t, '#FFF6E3', '#8A5A00'];
     };
-    return {
-      accent, weeks, days, season: W.season, pending: week === 1,
-      meals: W.d[day].map((txt, mi) => {
-        const alone = day < 5 && mi === 1;
-        const list = alone ? txt.split(' · ').slice(0, 2) : txt.split(' · ');
-        const ppl = alone ? 1 : (week === 0 && day === 5 && mi === 2 ? 6 : 4);
-        return {
-          meal: meals[mi], count: ppl + ' 人',
-          dishes: list.map((name, di) => {
-            const t = tagFor(mi, di);
-            return { name, hasTag: !!t, tag: t ? t[0] : '', tagStyle: t ? tagStyle(t[1], t[2]) + ';flex:none' : '',
-              heart: (day + mi + di) % 3 === 0 ? '#C24E31' : 'none',
-              row: 'display:flex;align-items:center;gap:8px;min-height:28px;color:#2D2535;' + (di < list.length - 1 ? 'border-bottom:1px solid #F4F1F5' : '') };
-          }),
-          badge: 'width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:' + badgeBg[mi] + ';color:' + badgeFg[mi]
-        };
-      })
-    };
+    const mealNames = ['早餐', '午餐', '晚餐'];
+    const meals = W.d[day].map((list, mi) => {
+      const n = W.ppl[day][mi];
+      return {
+        meal: mealNames[mi], count: mi === 0 ? '固定 2 样' : list.length + ' 道',
+        people: n + ' 人吃', peopleAria: mealNames[mi] + ' ' + n + ' 人吃，修改',
+        adjusted: week === 0 && day === 5 && mi === 2,
+        dishes: list.map((raw, di) => {
+          const [name, t] = raw.split('|'); const tg = tagOf(t);
+          const key = week + '-' + day + '-' + mi + '-' + di;
+          const base = (day * 3 + mi + di) % 4;
+          const mine = this.state.liked[key] ?? (base === 0);
+          const count = base + (mine && base === 0 ? 1 : 0) + (mine && base !== 0 ? 1 : 0);
+          return { name, hasTag: !!tg, tag: tg ? tg[0] : '', tagStyle: tg ? tagStyle(tg[1], tg[2]) : '',
+            fill: mine ? '#C24E31' : 'none', likes: count > 0 ? String(count) : '', likedStr: String(mine),
+            aria: '喜欢' + name + (mine ? '，我已喜欢' : '') + '，' + count + ' 人喜欢',
+            toggle: () => this.setState({ liked: Object.assign({}, this.state.liked, { [key]: !mine }) }) };
+        })
+      };
+    });
+    return { weeks, days, meals, season: W.season, pending, showWeek: !pending,
+      generate: () => this.setState({ nextGenerated: true, day: 0 }) };
   }
 }
 </script>
