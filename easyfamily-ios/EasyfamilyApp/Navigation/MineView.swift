@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MineView: View {
     @EnvironmentObject private var session: AuthSession
+    @EnvironmentObject private var familyContext: FamilyContext
     @State private var showLogoutConfirm = false
     @State private var showFeedback = false
     @State private var showProfileEdit = false
@@ -26,6 +27,7 @@ struct MineView: View {
             Destination(id: "vehicle", title: "车辆", icon: "car.fill", color: AppPalette.amber, background: AppPalette.softAmber),
             Destination(id: "bill", title: "账单", icon: "yensign.circle.fill", color: AppPalette.violet, background: AppPalette.softViolet),
             Destination(id: "weekly_menu", title: "每周菜单", icon: "leaf.fill", color: Color(hex: 0x2E7D32), background: Color(hex: 0xE8F5E9)),
+            Destination(id: "diet", title: "我的忌口和过敏", icon: "exclamationmark.shield.fill", color: AppPalette.amber, background: AppPalette.softAmber),
         ]
         if financeRole == "head" || financeRole == "viewer" {
             list.append(Destination(id: "finance", title: "财务健康", icon: "chart.xyaxis.line", color: AppPalette.violet, background: AppPalette.softViolet))
@@ -95,7 +97,7 @@ struct MineView: View {
             }
             .navigationDestination(for: String.self) { id in
                 switch id {
-                case "family": FamilyView()
+                case "family": FamilyHubView()
                 case "phone": PhoneView()
                 case "query": QueryView()
                 case "vehicle": VehicleListView()
@@ -104,7 +106,8 @@ struct MineView: View {
                 case "assets": AssetListView()
                 case "liabilities": LiabilityListView()
                 case "finance_permissions": FinancePermissionView()
-                case "weekly_menu": WeeklyMenuView()
+                case "weekly_menu": FamilyMenuView(service: familyContext.service, familyId: familyContext.current?.familyId)
+                case "diet": MyDietView(service: familyContext.service)
                 default: EmptyView()
                 }
             }

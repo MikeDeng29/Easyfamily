@@ -2,6 +2,7 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var session: AuthSession
+    @EnvironmentObject private var familyContext: FamilyContext
     @StateObject private var viewModel = HomeViewModel()
     @Binding var selectedTab: Int
 
@@ -11,8 +12,8 @@ struct HomeView: View {
                 VStack(spacing: 16) {
                     greetingSection
                     shortcutsCard
+                    TodayMenuCard()
                     billCard
-                    menuCard
                     vehicleCard
                     Spacer(minLength: 40)
                 }
@@ -73,7 +74,7 @@ struct HomeView: View {
 
     private var shortcutsCard: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 12) {
-            NavigationLink(destination: FamilyView().environmentObject(session)) {
+            NavigationLink(destination: FamilyHubView()) {
                 shortcutCell(title: "大家庭", icon: "house.fill", color: AppPalette.coral, bg: AppPalette.softCoral)
             }
             .buttonStyle(.plain)
@@ -88,7 +89,7 @@ struct HomeView: View {
             }
             .buttonStyle(.plain)
 
-            NavigationLink(destination: WeeklyMenuView().environmentObject(session)) {
+            NavigationLink(destination: FamilyMenuView(service: familyContext.service, familyId: familyContext.current?.familyId)) {
                 shortcutCell(title: "每周菜单", icon: "leaf.fill", color: AppPalette.green, bg: AppPalette.softGreen)
             }
             .buttonStyle(.plain)
@@ -157,59 +158,6 @@ struct HomeView: View {
             .cornerRadius(16)
         }
         .buttonStyle(.plain)
-    }
-
-    // MARK: - Menu Card
-
-    private var menuCard: some View {
-        NavigationLink(destination: WeeklyMenuView().environmentObject(session)) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Image(systemName: "leaf.fill").foregroundColor(AppPalette.green)
-                    Text(menuTitle).font(.subheadline).bold().foregroundColor(AppPalette.green)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.caption).foregroundColor(AppPalette.textSecondary)
-                }
-                if viewModel.menuLoading {
-                    VStack(spacing: 6) {
-                        ForEach(0..<3, id: \.self) { _ in
-                            RoundedRectangle(cornerRadius: 4)
-                                .fill(AppPalette.green.opacity(0.15))
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 16)
-                        }
-                    }
-                } else if let menu = viewModel.todayMenu {
-                    mealRow(icon: "sunrise.fill", iconColor: AppPalette.amber, label: "早", content: menu.breakfast)
-                    mealRow(icon: "sun.max.fill", iconColor: AppPalette.coral, label: "午", content: menu.lunch)
-                    mealRow(icon: "moon.fill", iconColor: AppPalette.violet, label: "晚", content: menu.dinner)
-                } else {
-                    HStack(spacing: 8) {
-                        Image(systemName: "fork.knife").foregroundColor(AppPalette.green.opacity(0.5))
-                        Text("点击生成本周菜单").font(.subheadline).foregroundColor(AppPalette.textSecondary)
-                    }
-                }
-            }
-            .padding(16)
-            .background(AppPalette.softGreen)
-            .cornerRadius(16)
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var menuTitle: String {
-        if let menu = viewModel.todayMenu {
-            return "今日菜单 · \(menu.dayLabel)"
-        }
-        return "本周菜单"
-    }
-
-    private func mealRow(icon: String, iconColor: Color, label: String, content: String) -> some View {
-        HStack(spacing: 8) {
-            Image(systemName: icon).font(.caption).foregroundColor(iconColor).frame(width: 14)
-            Text(label).font(.caption).foregroundColor(AppPalette.textSecondary).frame(width: 14)
-            Text(content).font(.subheadline).foregroundColor(AppPalette.textPrimary).lineLimit(1)
-        }
     }
 
     // MARK: - Vehicle Card
