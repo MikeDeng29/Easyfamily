@@ -375,12 +375,17 @@ class WeeklyMenuQueryTest {
             menuService.generateWeekForFamily(fam(headA), nextMonday);
             JsonNode autoItem = allItems(weekly(headA, nextMonday)).stream()
                     .filter(i -> "AUTO".equals(i.path("source").asText())).findFirst().orElseThrow();
+            int autoBefore = countSource(weekly(headA, nextMonday), "AUTO");
 
             mockMvc.perform(delete("/api/v1/menu/items/" + autoItem.path("itemId").asText())
                             .header("Authorization", bearer(memberA)))
                     .andExpect(jsonPath("$.code").value("OK"));
-            assertTrue(allItems(weekly(headA, nextMonday)).stream()
-                    .noneMatch(i -> autoItem.path("itemId").asText().equals(i.path("itemId").asText())));
+
+            for (Session s : List.of(headA, memberA)) {
+                JsonNode menu = weekly(s, nextMonday);
+                assertEquals(autoBefore - 1, countSource(menu, "AUTO"));
+                assertFalse(menu.toString().contains(autoItem.path("itemId").asText()));
+            }
         }
 
         @Test
