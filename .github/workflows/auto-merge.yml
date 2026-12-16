@@ -1,0 +1,40 @@
+name: Auto-merge
+
+# Turns on GitHub auto-merge for every non-draft PR, so it merges by itself
+# once the required checks on main pass. It does not merge anything itself.
+#
+# For this to wait for CI (and not merge right away), the repository needs:
+#   1. Settings > General > "Allow auto-merge" turned on.
+#   2. A branch protection rule (or ruleset) on main that requires the
+#      "Backend tests" status check.
+#
+# To keep a PR from merging by itself, leave it as a draft. Once auto-merge is
+# on for a PR, turn it off on that PR's page ("Disable auto-merge").
+#
+# Token: GITHUB_TOKEN works, but a merge done with it does not start other
+# workflows, so "Deploy Backend" would not run after an auto-merge. To keep
+# deploys running, add a fine-grained token with Contents and Pull requests
+# write access to this repo as the AUTO_MERGE_TOKEN secret; it is used if set.
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  enable-auto-merge:
+    name: Enable auto-merge
+    # Skip drafts and PRs from forks (their token can't change this repo).
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enable auto-merge (merge commit, same as earlier PRs)
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN || github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --merge "$PR_URL"
