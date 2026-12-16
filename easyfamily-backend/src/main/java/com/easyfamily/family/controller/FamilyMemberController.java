@@ -4,61 +4,60 @@ import com.easyfamily.common.api.ApiResponse;
 import com.easyfamily.family.dto.FamilyDtos.FamilyMemberCreateRequest;
 import com.easyfamily.family.dto.FamilyDtos.FamilyMemberItem;
 import com.easyfamily.family.dto.FamilyDtos.FamilyMemberUpdateRequest;
-import com.easyfamily.family.service.FamilyMemberService;
+import com.easyfamily.family.model.FamilyContext;
+import com.easyfamily.family.service.FamilyAccessService;
+import com.easyfamily.family.service.FamilyService;
 import com.easyfamily.security.AuthContext;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Older app builds' member list. Now reads and writes the default family's members;
+ * new members are members without the app and no longer join by phone (they need an invite).
+ */
 @RestController
 @RequestMapping("/api/v1/family/members")
 public class FamilyMemberController {
 
-    private final FamilyMemberService familyMemberService;
+    private final FamilyAccessService access;
+    private final FamilyService familyService;
 
-    public FamilyMemberController(FamilyMemberService familyMemberService) {
-        this.familyMemberService = familyMemberService;
+    public FamilyMemberController(FamilyAccessService access, FamilyService familyService) {
+        this.access = access;
+        this.familyService = familyService;
+    }
+
+    private FamilyContext ctx() {
+        var u = AuthContext.currentUser();
+        return access.forUser(u.userId(), u.phone(), null);
     }
 
     @GetMapping
     public ApiResponse<List<FamilyMemberItem>> listMembers() {
-        var current = AuthContext.currentUser();
-        return ApiResponse.ok(familyMemberService.listMembers(current.userId()));
+        return ApiResponse.ok(familyService.legacyList(ctx()));
     }
 
     @GetMapping("/{memberId}")
     public ApiResponse<FamilyMemberItem> getMember(@PathVariable String memberId) {
-        var current = AuthContext.currentUser();
-        return ApiResponse.ok(familyMemberService.getMember(current.userId(), memberId));
+        return ApiResponse.ok(familyService.legacyGet(ctx(), memberId));
     }
 
     @PostMapping
     public ApiResponse<FamilyMemberItem> createMember(@Valid @RequestBody FamilyMemberCreateRequest request) {
-        var current = AuthContext.currentUser();
-        return ApiResponse.ok(familyMemberService.createMember(current.userId(), request));
+        return ApiResponse.ok(familyService.legacyCreate(ctx(), request));
     }
 
     @PutMapping("/{memberId}")
-    public ApiResponse<FamilyMemberItem> updateMember(
-            @PathVariable String memberId,
-            @Valid @RequestBody FamilyMemberUpdateRequest request
-    ) {
-        var current = AuthContext.currentUser();
-        return ApiResponse.ok(familyMemberService.updateMember(current.userId(), memberId, request));
+    public ApiResponse<FamilyMemberItem> updateMember(@PathVariable String memberId,
+                                                      @Valid @RequestBody FamilyMemberUpdateRequest request) {
+        return ApiResponse.ok(familyService.legacyUpdate(ctx(), memberId, request));
     }
 
     @DeleteMapping("/{memberId}")
     public ApiResponse<Void> deleteMember(@PathVariable String memberId) {
-        var current = AuthContext.currentUser();
-        familyMemberService.deleteMember(current.userId(), memberId);
+        familyService.legacyDelete(ctx(), memberId);
         return ApiResponse.ok(null);
     }
 }

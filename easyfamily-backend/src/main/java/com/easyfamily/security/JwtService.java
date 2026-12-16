@@ -66,6 +66,17 @@ public class JwtService {
                 .compact();
     }
 
+    /** Device token for a shared iPad. No expiry: it stays valid until the device is unbound (checked per request). */
+    public String issueDeviceToken(String deviceId) {
+        return Jwts.builder()
+                .subject(deviceId)
+                .id(UUID.randomUUID().toString())
+                .claims(Map.of("tokenType", "device"))
+                .issuedAt(Date.from(Instant.now()))
+                .signWith(secretKey)
+                .compact();
+    }
+
     public Claims parse(String token) {
         return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token).getPayload();
     }

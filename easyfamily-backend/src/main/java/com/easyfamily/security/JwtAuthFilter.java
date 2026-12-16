@@ -21,10 +21,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final TokenBlacklistService tokenBlacklistService;
+    private final DeviceTokenRegistry deviceTokenRegistry;
 
-    public JwtAuthFilter(JwtService jwtService, TokenBlacklistService tokenBlacklistService) {
+    public JwtAuthFilter(JwtService jwtService, TokenBlacklistService tokenBlacklistService,
+                         DeviceTokenRegistry deviceTokenRegistry) {
         this.jwtService = jwtService;
         this.tokenBlacklistService = tokenBlacklistService;
+        this.deviceTokenRegistry = deviceTokenRegistry;
     }
 
     @Override
@@ -62,6 +65,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                             principal, null, authorities
                     );
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                } else if ("device".equals(tokenType)) {
+                    String familyId = deviceTokenRegistry.activeFamilyOf(claims.getSubject());
+                    if (familyId != null) {
+                        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+                                new DevicePrincipal(claims.getSubject(), familyId), null,
+                                AuthorityUtils.createAuthorityList("ROLE_DEVICE")));
+                    }
                 }
             } catch (Exception ignored) {
                 SecurityContextHolder.clearContext();
