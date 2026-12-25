@@ -353,7 +353,30 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 
 `qrPayload` = `easyfamily://bind-device?code=<pairingCode>`。`Device`：`{deviceId, deviceName, boundAt, boundByName, lastSeenAt}`。
 
-设备凭证：不过期，直到解绑；换户主后仍然有效。设备凭证能调：`GET /api/v1/menu/weekly`、`POST /api/v1/menu/items`、`PUT/DELETE /api/v1/menu/items/{id}/like`、`GET /api/v1/device/me`。其他接口一律 `UNAUTHORIZED`。
+设备凭证：不过期，直到解绑；换户主后仍然有效。设备凭证能调：`GET /api/v1/menu/weekly`、`POST /api/v1/menu/items`、`PUT/DELETE /api/v1/menu/items/{id}/like`、`GET /api/v1/device/me`，以及 7.1 的接口。其他接口一律 `UNAUTHORIZED`。
+
+### 7.1 家庭数据（账单、资产、车辆）
+
+默认关闭。户主为某台 iPad 设置 6 位数字密码后，iPad 输入密码可以**只读**查看户主在手机上能看到的内容：户主自己的账单、资产、负债、车辆，以及每位家人的收支合计（不含家人的账单明细）。
+
+| 方法 | 路径 | 鉴权 | 说明 |
+|---|---|---|---|
+| PUT | `/api/v1/families/{familyId}/devices/{deviceId}/pin` | 户主 | `{pin: "6 位数字"}`，打开或更换密码；已解锁的会话立即失效 |
+| DELETE | `/api/v1/families/{familyId}/devices/{deviceId}/pin` | 户主 | 关闭 |
+| POST | `/api/v1/device/unlock` | 设备凭证 | `{pin}` → `{unlockToken, expiresAt}`，15 分钟有效。连续输错 5 次锁 15 分钟 |
+| POST | `/api/v1/device/lock` | 设备凭证 | 立即锁定 |
+| GET | `/api/v1/device/finance?month=2026-12` | 设备凭证 + `X-Device-Unlock` | `{month, report, familyStats}`，结构同 `/finance/health-report` 和 `/bill/family-stats` |
+| GET | `/api/v1/device/bills?month=2026-12` | 同上 | 结构同 `GET /bill` |
+| GET | `/api/v1/device/vehicles`、`/api/v1/device/vehicles/{id}/records` | 同上 | 结构同手机端接口 |
+
+- `Device` 和 `/device/me` 增加 `dataEnabled`。
+- 换户主后，原户主设的密码失效，新户主要重新设置；不会自动显示新户主的数据。
+- `X-Device-Unlock` 和密码不写入接口日志。
+- 错误码：`DEVICE_DATA_DISABLED` 未打开、`DEVICE_DATA_LOCKED` 需要输入密码、`DEVICE_PIN_WRONG` 密码不对、`DEVICE_PIN_LOCKED` 输错次数太多。
+
+### 7.2 谁能看家庭财务（手机）
+
+按默认家庭判断：户主可读写；被户主授权的手机号只读；其他成员无权限。独自一人的新用户是自己家的户主。
 
 ---
 

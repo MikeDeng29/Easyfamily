@@ -24,17 +24,12 @@ Select a simulator (or your iPhone) and hit Run.
 
 ## Backend configuration
 
-`EasyfamilyApp/Core/Network/Config.swift` points at the same production backend the
-Android debug build uses:
+`EasyfamilyApp/Core/Network/Config.swift` points at `https://easyfamily.xin`. Debug builds
+can use another backend with the launch argument `-apiBaseURL http://localhost:8080`
+(Edit Scheme → Arguments).
 
-```swift
-static let apiBaseURL = "http://47.102.126.67:8080"
-```
-
-This is plain HTTP, so `Info.plist` sets `NSAllowsArbitraryLoads = true` (App Transport
-Security exception) — the iOS equivalent of Android's `usesCleartextTraffic="true"`.
-Once the backend has a real domain + HTTPS, update `apiBaseURL` and replace the ATS
-exception with a scoped `NSExceptionDomains` entry (or remove it entirely).
+The family menu and the shared iPad use the real backend. Add `-faMock YES` to run them on
+sample data without a server.
 
 ## Architecture
 

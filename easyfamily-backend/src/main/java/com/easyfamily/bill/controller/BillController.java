@@ -9,6 +9,7 @@ import com.easyfamily.bill.dto.BillDtos.SecurityReportDto;
 import com.easyfamily.bill.service.BillService;
 import com.easyfamily.common.api.ApiResponse;
 import com.easyfamily.common.exception.BusinessException;
+import com.easyfamily.family.service.FamilyAccessService;
 import com.easyfamily.finance.service.FinancePermissionService;
 import com.easyfamily.finance.service.FinanceRole;
 import com.easyfamily.security.AuthContext;
@@ -31,11 +32,14 @@ public class BillController {
 
     private final BillService billService;
     private final FinancePermissionService financePermissionService;
+    private final FamilyAccessService familyAccessService;
 
     public BillController(BillService billService,
-                          FinancePermissionService financePermissionService) {
+                          FinancePermissionService financePermissionService,
+                          FamilyAccessService familyAccessService) {
         this.billService = billService;
         this.financePermissionService = financePermissionService;
+        this.familyAccessService = familyAccessService;
     }
 
     @PostMapping
@@ -94,6 +98,7 @@ public class BillController {
             throw new BusinessException("FINANCE_ACCESS_DENIED",
                     "only household head can access family-stats");
         }
-        return ApiResponse.ok(billService.familyStats(user.userId(), month));
+        return ApiResponse.ok(billService.familyStats(user.userId(),
+                familyAccessService.ensureUserHasFamily(user.userId(), user.phone()), month));
     }
 }

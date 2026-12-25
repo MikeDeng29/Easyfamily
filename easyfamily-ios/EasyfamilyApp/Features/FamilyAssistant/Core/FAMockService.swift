@@ -996,7 +996,71 @@ final class FAMockService: FAService {
         return try sync {
             let s = try state("Fmine")
             return FADeviceMe(deviceId: "Dipad", deviceName: "客厅 iPad", familyId: s.family.familyId, familyName: s.family.name,
-                              members: s.members.filter { $0.status == .active }.map { FADeviceMember(memberId: $0.memberId, displayName: $0.displayName, ageBand: $0.ageBand) })
+                              members: s.members.filter { $0.status == .active }.map { FADeviceMember(memberId: $0.memberId, displayName: $0.displayName, ageBand: $0.ageBand) },
+                              dataEnabled: true)
         }
+    }
+
+    // MARK: - 8. Family data on the shared device (sample figures; any PIN but 000000 unlocks)
+
+    func setDevicePin(_ familyId: String, deviceId: String, pin: String) async throws {
+        try await setData(familyId, deviceId, enabled: true)
+    }
+
+    func removeDevicePin(_ familyId: String, deviceId: String) async throws {
+        try await setData(familyId, deviceId, enabled: false)
+    }
+
+    private func setData(_ familyId: String, _ deviceId: String, enabled: Bool) async throws {
+        await pause()
+        try sync {
+            try requireHead(familyId)
+            guard let i = families[familyId]?.devices.firstIndex(where: { $0.deviceId == deviceId }) else { return }
+            families[familyId]?.devices[i].dataEnabled = enabled
+        }
+    }
+
+    func unlockDevice(pin: String) async throws -> FADeviceUnlock {
+        await pause()
+        if pin == "000000" { throw FAError.code("DEVICE_PIN_WRONG", "密码不对，再试一次") }
+        return FADeviceUnlock(unlockToken: "mock-unlock", expiresAt: FACalendar.formatLocal(FACalendar.now().addingTimeInterval(900)))
+    }
+
+    func lockDevice() async throws {}
+
+    func deviceFinance(month: String, unlockToken: String) async throws -> FADeviceFinance {
+        await pause()
+        let assets = [AssetItem(id: 1, name: "定期存款", assetType: "savings", value: 200_000, note: nil, createdAt: ""),
+                      AssetItem(id: 2, name: "指数基金", assetType: "fund", value: 86_500, note: "每月定投", createdAt: "")]
+        let debts = [LiabilityItem(id: 1, name: "车贷", liabilityType: "car_loan", balance: 48_000, monthlyPayment: 2_000,
+                                   interestRate: nil, note: nil, createdAt: "")]
+        return FADeviceFinance(
+            month: month,
+            report: FinancialHealthReport(monthlyIncome: 25_000, monthlyExpense: 9_800, netSavings: 15_200, savingsRate: 0.608,
+                                          totalAssets: 286_500, liquidAssets: 286_500, assetBreakdown: assets,
+                                          totalLiabilities: 48_000, totalMonthlyPayment: 2_000, debtToIncomeRatio: 0.08,
+                                          liabilityBreakdown: debts, netWorth: 238_500, emergencyFundMonths: 29,
+                                          healthScore: 100, healthLevel: "优秀", suggestions: []),
+            familyStats: FamilyBillStats(members: [
+                MemberStats(memberId: "self", memberName: "Mike", relation: "本人", income: 25_000, expense: 9_800, netSavings: 15_200),
+                MemberStats(memberId: "FMwife", memberName: "妈妈", relation: "配偶", income: 18_000, expense: 6_200, netSavings: 11_800),
+            ], totalIncome: 43_000, totalExpense: 16_000, netSavings: 27_000, savingsRate: 0.628))
+    }
+
+    func deviceBills(month: String, unlockToken: String) async throws -> [BillItemDto] {
+        await pause()
+        return [BillItemDto(id: 1, direction: "expense", category: "餐饮", amount: 168.5, note: "周末聚餐", billedAt: "\(month)-06", createdAt: nil),
+                BillItemDto(id: 2, direction: "income", category: "工资", amount: 25_000, note: nil, billedAt: "\(month)-05", createdAt: nil)]
+    }
+
+    func deviceVehicles(unlockToken: String) async throws -> [VehicleItemDto] {
+        await pause()
+        return [VehicleItemDto(id: 1, plateNumber: "沪A12345", brand: "大众", model: "途观", year: 2021)]
+    }
+
+    func deviceVehicleRecords(_ vehicleId: Int64, unlockToken: String) async throws -> [MaintenanceRecordDto] {
+        await pause()
+        return [MaintenanceRecordDto(id: 1, vehicleId: vehicleId, serviceDate: "2026-10-18", mileageKm: 42_000, shopName: "4S 店", totalCost: 860,
+                                     notes: nil, items: [MaintenanceItemDto(id: 1, category: "保养", itemName: "机油机滤", cost: 860, isDiy: false, notes: nil)])]
     }
 }

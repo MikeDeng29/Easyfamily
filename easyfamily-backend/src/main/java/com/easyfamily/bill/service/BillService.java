@@ -9,6 +9,9 @@ import com.easyfamily.bill.dto.BillDtos.MemberStats;
 import com.easyfamily.bill.dto.BillDtos.MonthlyTrendItem;
 import com.easyfamily.bill.dto.BillDtos.SecurityReportDto;
 import com.easyfamily.common.exception.BusinessException;
+import com.easyfamily.family.model.Member;
+import com.easyfamily.family.service.FamilyAccessService;
+import com.easyfamily.family.service.FamilyService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
@@ -30,9 +33,11 @@ import java.util.Objects;
 public class BillService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final FamilyAccessService familyAccessService;
 
-    public BillService(JdbcTemplate jdbcTemplate) {
+    public BillService(JdbcTemplate jdbcTemplate, FamilyAccessService familyAccessService) {
         this.jdbcTemplate = jdbcTemplate;
+        this.familyAccessService = familyAccessService;
     }
 
     public BillItem create(String userId, CreateBillRequest req) {
@@ -324,80 +329,23 @@ public class BillService {
         );
     }
 
-    public FamilyBillStats familyStats(String userId, String month) {
-        // 1. Get current user's own stats
-        BillStatsDto selfStats = stats(userId, month);
-        String selfName = jdbcTemplate.query(
-                "SELECT nickname FROM users WHERE user_id = ?",
-                (rs, rowNum) -> rs.getString("nickname"),
-                userId
-        ).stream().findFirst().orElse("户主");
-        if (selfName == null || selfName.isBlank()) {
-            selfName = "户主";
-        }
-
-        MemberStats selfMember = new MemberStats(
-                "self",
-                selfName,
-                "本人",
-                selfStats.totalIncome(),
-                selfStats.totalExpense(),
-                selfStats.netSavings()
-        );
-
+    /** Totals for the head plus every other active member of the family; members without an account count as zero. */
+    public FamilyBillStats familyStats(String headUserId, String familyId, String month) {
         List<MemberStats> allMembers = new ArrayList<>();
-        allMembers.add(selfMember);
-
-        // 2. Get family member phones
-        List<Map<String, Object>> memberRows = jdbcTemplate.queryForList(
-                "SELECT member_id, member_name, member_phone, relation_to_user" +
-                " FROM family_members WHERE user_id = ?",
-                userId
-        );
-
-        if (!memberRows.isEmpty()) {
-            List<String> phones = memberRows.stream()
-                    .map(r -> (String) r.get("member_phone"))
-                    .toList();
-
-            // Build IN clause placeholders
-            String placeholders = phones.stream().map(p -> "?").collect(java.util.stream.Collectors.joining(","));
-            List<Map<String, Object>> userRows = jdbcTemplate.queryForList(
-                    "SELECT user_id, phone FROM users WHERE phone IN (" + placeholders + ")",
-                    phones.toArray()
-            );
-
-            // Map phone -> userId
-            Map<String, String> phoneToUserId = new java.util.HashMap<>();
-            for (Map<String, Object> row : userRows) {
-                phoneToUserId.put((String) row.get("phone"), (String) row.get("user_id"));
-            }
-
-            // 3. Get stats for each member who has an account
-            for (Map<String, Object> memberRow : memberRows) {
-                String memberId = (String) memberRow.get("member_id");
-                String memberName = (String) memberRow.get("member_name");
-                String memberPhone = (String) memberRow.get("member_phone");
-                String relation = (String) memberRow.get("relation_to_user");
-                String memberUserId = phoneToUserId.get(memberPhone);
-
-                if (memberUserId != null) {
-                    BillStatsDto memberStats = stats(memberUserId, month);
-                    allMembers.add(new MemberStats(
-                            memberId, memberName, relation,
-                            memberStats.totalIncome(), memberStats.totalExpense(), memberStats.netSavings()
-                    ));
-                } else {
-                    // Member has no account: contribute zero stats
-                    allMembers.add(new MemberStats(
-                            memberId, memberName, relation,
-                            BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO
-                    ));
-                }
-            }
+        for (Member m : familyAccessService.listMembers(familyId, false)) {
+            boolean self = headUserId.equals(m.userId());
+            BillStatsDto s = m.userId() == null ? null : stats(m.userId(), month);
+            allMembers.add(new MemberStats(
+                    self ? "self" : m.memberId(),
+                    m.displayName(),
+                    self ? "本人" : FamilyService.relationLabel(m.relation()),
+                    s == null ? BigDecimal.ZERO : s.totalIncome(),
+                    s == null ? BigDecimal.ZERO : s.totalExpense(),
+                    s == null ? BigDecimal.ZERO : s.netSavings()
+            ));
         }
 
-        // 4. Aggregate totals
+        // Aggregate totals
         BigDecimal totalIncome = allMembers.stream()
                 .map(MemberStats::income)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);

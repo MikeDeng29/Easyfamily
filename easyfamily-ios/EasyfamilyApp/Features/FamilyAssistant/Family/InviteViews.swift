@@ -312,6 +312,7 @@ struct DevicesView: View {
     @State private var unbindTarget: FADevice?
     @State private var toast: FAToastState?
     @State private var scanning = false
+    @State private var pinTarget: FADevice?
 
     var body: some View {
         List {
@@ -326,12 +327,14 @@ struct DevicesView: View {
                         }
                         Spacer()
                         if family?.iAmHead == true {
-                            Button("解绑") { unbindTarget = d }.foregroundColor(AppPalette.error)
+                            // Borderless, or a tap anywhere in the row would press both.
+                            Button("家庭数据") { pinTarget = d }.buttonStyle(.borderless).foregroundColor(FAColor.accent)
+                            Button("解绑") { unbindTarget = d }.buttonStyle(.borderless).foregroundColor(AppPalette.error)
                         }
                     }
                 }
             } footer: {
-                Text("iPad 绑定的是家庭，换户主后仍有效，户主解绑后立即失效。iPad 上只能看菜单、点喜欢、加菜。")
+                Text("iPad 绑定的是家庭，换户主后仍有效，户主解绑后立即失效。iPad 上默认只能看菜单、点喜欢、加菜；点“家庭数据”设置密码后，还能凭密码查看你的账单、资产和车辆。")
             }
 
             if family?.iAmHead == true {
@@ -361,6 +364,12 @@ struct DevicesView: View {
             Button("解绑", role: .destructive) { Task { await unbind(d) } }
         } message: { _ in Text("解绑后这台 iPad 马上看不到家庭菜单。") }
         .faToast($toast)
+        .sheet(item: $pinTarget) { d in
+            DevicePinSheet(service: service, familyId: family?.familyId ?? "", device: d) { message in
+                toast = FAToastState(text: message)
+                Task { await load() }
+            }
+        }
         .fullScreenCover(isPresented: $scanning) {
             PairingScannerView { scanned in
                 code = scanned
@@ -374,6 +383,7 @@ struct DevicesView: View {
         var parts: [String] = []
         if let by = d.boundByName { parts.append("\(by)绑定") }
         if let at = FACalendar.parseLocal(d.boundAt) { parts.append(FACalendar.shortTimestamp(at)) }
+        if d.dataEnabled == true { parts.append("可查看家庭数据") }
         return parts.joined(separator: " · ")
     }
 
@@ -403,6 +413,73 @@ struct DevicesView: View {
             await load()
         } catch {
             toast = FAToastState(text: error.faMessage)
+        }
+    }
+}
+
+/// Head only: set, change or remove the PIN that lets one iPad show my bills, assets and vehicles.
+private struct DevicePinSheet: View {
+    let service: FAService
+    let familyId: String
+    let device: FADevice
+    let onDone: (String) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var pin = ""
+    @State private var again = ""
+    @State private var saving = false
+    @State private var error: String?
+
+    private var isOn: Bool { device.dataEnabled == true }
+    private var valid: Bool { pin.count == 6 && pin.allSatisfy { ("0"..."9").contains($0) } && pin == again }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    SecureField("6 位数字密码", text: $pin).keyboardType(.numberPad)
+                    SecureField("再输一次", text: $again).keyboardType(.numberPad)
+                    if pin.count == 6, again.count == 6, pin != again {
+                        Text("两次输入的密码不一样").font(.system(size: 14)).foregroundColor(AppPalette.error)
+                    }
+                    if let error { Text(error).font(.system(size: 14)).foregroundColor(AppPalette.error) }
+                    Button(isOn ? "更换密码" : "打开家庭数据") {
+                        Task { await run(isOn ? "密码已更换" : "已打开家庭数据") {
+                            try await service.setDevicePin(familyId, deviceId: device.deviceId, pin: pin)
+                        } }
+                    }
+                    .disabled(!valid || saving)
+                } footer: {
+                    Text("知道密码的人能在这台 iPad 上看到你的账单、资产、负债和车辆，以及每位家人的收支合计。只能看，不能改。连续输错 5 次会锁 15 分钟；换户主后要重新设置。")
+                }
+                if isOn {
+                    Section {
+                        Button("关闭家庭数据", role: .destructive) {
+                            Task { await run("已关闭，iPad 上只显示菜单") {
+                                try await service.removeDevicePin(familyId, deviceId: device.deviceId)
+                            } }
+                        }
+                        .disabled(saving)
+                    }
+                }
+            }
+            .navigationTitle(device.deviceName)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("取消") { dismiss() } }
+            }
+        }
+    }
+
+    private func run(_ message: String, _ action: () async throws -> Void) async {
+        saving = true
+        defer { saving = false }
+        do {
+            try await action()
+            onDone(message)
+            dismiss()
+        } catch {
+            self.error = error.faMessage
         }
     }
 }

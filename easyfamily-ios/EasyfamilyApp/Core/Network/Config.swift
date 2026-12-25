@@ -2,7 +2,8 @@ import Foundation
 
 enum Config {
     #if DEBUG
-    static let apiBaseURL = "http://47.102.126.67:8080"
+    /// Override with the launch argument `-apiBaseURL http://localhost:8080` for a local backend.
+    static let apiBaseURL = UserDefaults.standard.string(forKey: "apiBaseURL") ?? "https://easyfamily.xin"
     #else
     static let apiBaseURL = "https://easyfamily.xin"
     #endif

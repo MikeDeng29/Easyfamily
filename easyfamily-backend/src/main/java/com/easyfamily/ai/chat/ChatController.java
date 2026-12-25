@@ -4,7 +4,8 @@ import com.easyfamily.ai.llm.LlmProvider;
 import com.easyfamily.ai.memory.UserMemoryService;
 import com.easyfamily.asset.service.AssetService;
 import com.easyfamily.bill.service.BillService;
-import com.easyfamily.family.service.FamilyMemberService;
+import com.easyfamily.family.service.FamilyAccessService;
+import com.easyfamily.family.service.FamilyService;
 import com.easyfamily.liability.service.LiabilityService;
 import com.easyfamily.security.AuthContext;
 import com.easyfamily.user.dto.UserProfileDtos.UserProfile;
@@ -45,7 +46,8 @@ public class ChatController {
     private final BillService billService;
     private final AssetService assetService;
     private final LiabilityService liabilityService;
-    private final FamilyMemberService familyMemberService;
+    private final FamilyService familyService;
+    private final FamilyAccessService familyAccessService;
     private final PromptProperties prompts;
     private final ObjectMapper objectMapper;
     private final ExecutorService executor = Executors.newCachedThreadPool();
@@ -53,7 +55,7 @@ public class ChatController {
     public ChatController(LlmProvider llmProvider, UserMemoryService userMemoryService,
                            UserProfileService userProfileService, BillService billService,
                            AssetService assetService, LiabilityService liabilityService,
-                           FamilyMemberService familyMemberService,
+                           FamilyService familyService, FamilyAccessService familyAccessService,
                            PromptProperties prompts, ObjectMapper objectMapper) {
         this.llmProvider = llmProvider;
         this.userMemoryService = userMemoryService;
@@ -61,7 +63,8 @@ public class ChatController {
         this.billService = billService;
         this.assetService = assetService;
         this.liabilityService = liabilityService;
-        this.familyMemberService = familyMemberService;
+        this.familyService = familyService;
+        this.familyAccessService = familyAccessService;
         this.prompts = prompts;
         this.objectMapper = objectMapper;
     }
@@ -86,12 +89,13 @@ public class ChatController {
 
         // Inject actual family members from database (authoritative)
         try {
-            var familyMembers = familyMemberService.listMembers(currentUser.userId());
+            var familyMembers = familyService.legacyList(
+                    familyAccessService.forUser(currentUser.userId(), currentUser.phone(), null));
             if (!familyMembers.isEmpty()) {
                 contextBuilder.append("[家庭成员（系统数据库，权威数据）：\n");
                 for (var m : familyMembers) {
                     contextBuilder.append("  - ").append(m.name())
-                            .append("，关系：").append(m.relation())
+                            .append("，关系：").append(FamilyService.relationLabel(m.relation()))
                             .append("，手机号：").append(maskPhone(m.phone())).append("\n");
                 }
                 contextBuilder.append("]\n");

@@ -1,5 +1,7 @@
 package com.easyfamily.finance.service;
 
+import com.easyfamily.family.model.Member;
+import com.easyfamily.family.service.FamilyAccessService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -9,49 +11,49 @@ import java.util.List;
 public class FinancePermissionService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final FamilyAccessService familyAccessService;
 
-    public FinancePermissionService(JdbcTemplate jdbcTemplate) {
+    public FinancePermissionService(JdbcTemplate jdbcTemplate, FamilyAccessService familyAccessService) {
         this.jdbcTemplate = jdbcTemplate;
+        this.familyAccessService = familyAccessService;
     }
 
     /**
-     * Resolves the finance role for the authenticated user.
+     * Resolves the finance role for the authenticated user, from the family they
+     * are currently in (their default family).
      *
      * <ol>
-     *   <li>If the user has any row in {@code family_members} as the owner
-     *       ({@code user_id = userId}) they are a <b>head</b>.</li>
+     *   <li>Head of a family with other members: <b>head</b>.</li>
      *   <li>Otherwise, if their phone appears in
-     *       {@code family_finance_permission.viewer_phone}, they are a
-     *       <b>viewer</b> and {@code headUserId} is populated with the
-     *       corresponding {@code head_user_id}.</li>
+     *       {@code family_finance_permission.viewer_phone}: <b>viewer</b> of that
+     *       head's data, preferring the head of their own family.</li>
+     *   <li>Otherwise, head of a family of one: <b>head</b>. This comes after the
+     *       viewer check because every new account gets a family of its own, and a
+     *       person granted access before joining should still see the data.</li>
      *   <li>Otherwise the role is <b>none</b>.</li>
      * </ol>
      */
     public FinanceRole resolveRole(String userId, String phone) {
-        // 1. Check head: at least one family member record owned by this user
-        Integer headCount = jdbcTemplate.queryForObject(
-                "SELECT COUNT(1) FROM family_members WHERE user_id = ? LIMIT 1",
-                Integer.class,
-                userId
-        );
-        if (headCount != null && headCount > 0) {
+        String familyId = familyAccessService.ensureUserHasFamily(userId, phone);
+        List<Member> members = familyAccessService.listMembers(familyId, false);
+        boolean isHead = members.stream().anyMatch(m -> m.isHead() && userId.equals(m.userId()));
+        if (isHead && members.size() > 1) {
             return new FinanceRole("head", null);
         }
 
-        // 2. Check viewer: this phone is in an authorised viewers list
-        List<String> headUserIds = jdbcTemplate.queryForList(
-                "SELECT p.head_user_id" +
-                " FROM family_finance_permission p" +
-                " WHERE p.viewer_phone = ?" +
-                " LIMIT 1",
+        List<String> grantedBy = jdbcTemplate.queryForList(
+                "SELECT head_user_id FROM family_finance_permission WHERE viewer_phone = ? AND head_user_id <> ?" +
+                " ORDER BY created_at ASC",
                 String.class,
-                phone
+                phone,
+                userId
         );
-        if (!headUserIds.isEmpty()) {
-            return new FinanceRole("viewer", headUserIds.get(0));
+        if (!grantedBy.isEmpty()) {
+            String familyHead = members.stream().filter(Member::isHead).map(Member::userId).findFirst().orElse(null);
+            return new FinanceRole("viewer", grantedBy.contains(familyHead) ? familyHead : grantedBy.get(0));
         }
 
-        return new FinanceRole("none", null);
+        return isHead ? new FinanceRole("head", null) : new FinanceRole("none", null);
     }
 
     /**

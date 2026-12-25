@@ -1,5 +1,7 @@
 package com.easyfamily.family.dto;
 
+import com.easyfamily.bill.dto.BillDtos.FamilyBillStats;
+import com.easyfamily.finance.dto.FinanceDtos.FinancialHealthReport;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
@@ -162,13 +164,28 @@ public final class FamilyDtos {
     public record BindDeviceRequest(@NotBlank String pairingCode) {
     }
 
-    public record Device(String deviceId, String deviceName, String boundAt, String boundByName, String lastSeenAt) {
+    /** Six digits, so the iPad can show a number pad. */
+    public record DevicePinRequest(@NotBlank @Pattern(regexp = "^\\d{6}$") String pin) {
+    }
+
+    public record UnlockRequest(@NotBlank String pin) {
+    }
+
+    public record DeviceUnlock(String unlockToken, String expiresAt) {
+    }
+
+    public record DeviceFinance(String month, FinancialHealthReport report, FamilyBillStats familyStats) {
+    }
+
+    /** dataEnabled: the head has set a PIN, so the iPad can show family data after unlocking. */
+    public record Device(String deviceId, String deviceName, String boundAt, String boundByName, String lastSeenAt,
+                         boolean dataEnabled) {
     }
 
     public record DeviceMember(String memberId, String displayName, String ageBand) {
     }
 
     public record DeviceMe(String deviceId, String deviceName, String familyId, String familyName,
-                           List<DeviceMember> members) {
+                           List<DeviceMember> members, boolean dataEnabled) {
     }
 }

@@ -80,6 +80,10 @@ public final class ClientErrorMapper {
             entry("MENU_CITY_NOT_SUPPORTED", new ErrorView("MENU_CITY_NOT_SUPPORTED", "暂不支持这个城市")),
             entry("DEVICE_ACTION_NOT_ALLOWED", new ErrorView("DEVICE_ACTION_NOT_ALLOWED", "请在手机上操作")),
             entry("DEVICE_MEMBER_REQUIRED", new ErrorView("DEVICE_MEMBER_REQUIRED", "请先选择“我是谁”")),
+            entry("DEVICE_DATA_DISABLED", new ErrorView("DEVICE_DATA_DISABLED", "户主还没有为这台设备打开家庭数据")),
+            entry("DEVICE_DATA_LOCKED", new ErrorView("DEVICE_DATA_LOCKED", "请输入设备密码")),
+            entry("DEVICE_PIN_WRONG", new ErrorView("DEVICE_PIN_WRONG", "密码不对")),
+            entry("DEVICE_PIN_LOCKED", new ErrorView("DEVICE_PIN_LOCKED", "输错次数太多，请 15 分钟后再试")),
             entry("DEVICE_PAIRING_INVALID", new ErrorView("DEVICE_PAIRING_INVALID", "绑定码无效或已过期"))
     );
 

@@ -6,6 +6,7 @@ import com.easyfamily.family.dto.FamilyDtos.BindDeviceRequest;
 import com.easyfamily.family.dto.FamilyDtos.CreateFamilyRequest;
 import com.easyfamily.family.dto.FamilyDtos.CreateInviteRequest;
 import com.easyfamily.family.dto.FamilyDtos.Device;
+import com.easyfamily.family.dto.FamilyDtos.DevicePinRequest;
 import com.easyfamily.family.dto.FamilyDtos.Diet;
 import com.easyfamily.family.dto.FamilyDtos.FamilyDetail;
 import com.easyfamily.family.dto.FamilyDtos.FamilyMember;
@@ -17,6 +18,7 @@ import com.easyfamily.family.dto.FamilyDtos.TransferHeadRequest;
 import com.easyfamily.family.dto.FamilyDtos.UpdateDietRequest;
 import com.easyfamily.family.dto.FamilyDtos.UpdateMemberRequest;
 import com.easyfamily.family.model.FamilyContext;
+import com.easyfamily.family.service.DeviceDataAccessService;
 import com.easyfamily.family.service.DeviceService;
 import com.easyfamily.family.service.FamilyAccessService;
 import com.easyfamily.family.service.FamilyService;
@@ -36,13 +38,15 @@ public class FamilyController {
     private final FamilyService familyService;
     private final InviteService inviteService;
     private final DeviceService deviceService;
+    private final DeviceDataAccessService deviceDataAccess;
 
     public FamilyController(FamilyAccessService access, FamilyService familyService, InviteService inviteService,
-                            DeviceService deviceService) {
+                            DeviceService deviceService, DeviceDataAccessService deviceDataAccess) {
         this.access = access;
         this.familyService = familyService;
         this.inviteService = inviteService;
         this.deviceService = deviceService;
+        this.deviceDataAccess = deviceDataAccess;
     }
 
     private FamilyContext member(String familyId) {
@@ -160,6 +164,20 @@ public class FamilyController {
     @DeleteMapping("/{familyId}/devices/{deviceId}")
     public ApiResponse<Void> unbindDevice(@PathVariable String familyId, @PathVariable String deviceId) {
         deviceService.unbind(head(familyId), deviceId);
+        return ApiResponse.ok(null);
+    }
+
+    /** Lets the iPad show my bills, assets and vehicles after this PIN is entered. */
+    @PutMapping("/{familyId}/devices/{deviceId}/pin")
+    public ApiResponse<Void> setDevicePin(@PathVariable String familyId, @PathVariable String deviceId,
+                                          @Valid @RequestBody DevicePinRequest request) {
+        deviceDataAccess.setPin(head(familyId), deviceId, request.pin());
+        return ApiResponse.ok(null);
+    }
+
+    @DeleteMapping("/{familyId}/devices/{deviceId}/pin")
+    public ApiResponse<Void> removeDevicePin(@PathVariable String familyId, @PathVariable String deviceId) {
+        deviceDataAccess.removePin(head(familyId), deviceId);
         return ApiResponse.ok(null);
     }
 }

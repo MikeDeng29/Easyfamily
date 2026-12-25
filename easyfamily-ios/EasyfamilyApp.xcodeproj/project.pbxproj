@@ -50,6 +50,7 @@
 		8AE26D8D3061489EFABCC94F /* FADeviceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F16A1A33244F24976AB5913 /* FADeviceStore.swift */; };
 		8ED22C4FAF59F5523D07FCBA /* LiabilityViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D76E63F6D687AC4E59645F69 /* LiabilityViewModel.swift */; };
 		8F361BE37CD718FDDC981EFC /* QueryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27348EA2D3E48842B03189C5 /* QueryView.swift */; };
+		A1D0F4C2E7B34958AC610D32 /* IPadFamilyDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0F4C2E7B34958AC610D31 /* IPadFamilyDataView.swift */; };
 		8FC6759208CE34170B1A72C7 /* IPadMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6ABFDEF45D61C33180229E /* IPadMenuView.swift */; };
 		90171D8B4C54820C16F72055 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6815F147E29673CB945061CC /* ChatViewModel.swift */; };
 		9031B70B916843A923138A36 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CFE19AA1EB01B303E3A587 /* LocationManager.swift */; };
@@ -159,6 +160,7 @@
 		B7A97200FCF5452A1A8B995D /* EasyfamilyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyfamilyApp.swift; sourceTree = "<group>"; };
 		B84AAAB9FE9F2FB6F8AB635B /* ButlerAvatar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ButlerAvatar.swift; sourceTree = "<group>"; };
 		BF60DD9AACAF3C5494A954D8 /* EasyfamilyAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyfamilyAppUITests.swift; sourceTree = "<group>"; };
+		A1D0F4C2E7B34958AC610D31 /* IPadFamilyDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadFamilyDataView.swift; sourceTree = "<group>"; };
 		CF6ABFDEF45D61C33180229E /* IPadMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadMenuView.swift; sourceTree = "<group>"; };
 		D5C68F04ECCBF417532D7C6A /* VehicleFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleFormView.swift; sourceTree = "<group>"; };
 		D76E63F6D687AC4E59645F69 /* LiabilityViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiabilityViewModel.swift; sourceTree = "<group>"; };
@@ -262,6 +264,7 @@
 			children = (
 				18545ADE0D672A1D7EB1B4A1 /* DeviceBindView.swift */,
 				8F16A1A33244F24976AB5913 /* FADeviceStore.swift */,
+				A1D0F4C2E7B34958AC610D31 /* IPadFamilyDataView.swift */,
 				CF6ABFDEF45D61C33180229E /* IPadMenuView.swift */,
 			);
 			path = IPad;
@@ -641,6 +644,7 @@
 				950D5BE1A83BBDFF6736179E /* GuestMenuView.swift in Sources */,
 				4049D0999753ADAB0848F9F9 /* HomeView.swift in Sources */,
 				EF28FE1E04CFFE5D83F9DA5B /* HomeViewModel.swift in Sources */,
+				A1D0F4C2E7B34958AC610D32 /* IPadFamilyDataView.swift in Sources */,
 				8FC6759208CE34170B1A72C7 /* IPadMenuView.swift in Sources */,
 				3F323D0DFC9F740059A65935 /* InvitationPromptView.swift in Sources */,
 				6280F905BAEDB4BBAA77ED41 /* InviteViews.swift in Sources */,

@@ -8,6 +8,7 @@ import com.easyfamily.family.dto.FamilyDtos.PairingStart;
 import com.easyfamily.family.dto.FamilyDtos.PairingStatus;
 import com.easyfamily.family.model.FamilyContext;
 import com.easyfamily.family.model.FamilyIds;
+import com.easyfamily.family.model.Member;
 import com.easyfamily.security.DevicePrincipal;
 import com.easyfamily.security.JwtService;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -39,13 +40,16 @@ public class DeviceService {
     private final JdbcTemplate jdbc;
     private final FamilyAccessService access;
     private final JwtService jwtService;
+    private final DeviceDataAccessService dataAccess;
     private final Clock clock;
     private final Map<String, int[]> bindAttempts = new ConcurrentHashMap<>();
 
-    public DeviceService(JdbcTemplate jdbc, FamilyAccessService access, JwtService jwtService, Clock menuClock) {
+    public DeviceService(JdbcTemplate jdbc, FamilyAccessService access, JwtService jwtService,
+                         DeviceDataAccessService dataAccess, Clock menuClock) {
         this.jdbc = jdbc;
         this.access = access;
         this.jwtService = jwtService;
+        this.dataAccess = dataAccess;
         this.clock = menuClock;
     }
 
@@ -111,10 +115,13 @@ public class DeviceService {
 
     public List<Device> list(FamilyContext ctx) {
         Map<String, String> names = access.memberNames(ctx.familyId());
-        return jdbc.query("SELECT device_id, device_name, bound_at, bound_by, last_seen_at FROM family_device"
+        String headUserId = access.listMembers(ctx.familyId(), false).stream().filter(Member::isHead)
+                .map(Member::userId).findFirst().orElse(null);
+        return jdbc.query("SELECT device_id, device_name, bound_at, bound_by, last_seen_at, pin_set_by FROM family_device"
                         + " WHERE family_id = ? AND status = 'BOUND' ORDER BY id",
                 (rs, n) -> new Device(rs.getString("device_id"), rs.getString("device_name"),
-                        str(rs.getTimestamp("bound_at")), names.get(rs.getString("bound_by")), str(rs.getTimestamp("last_seen_at"))),
+                        str(rs.getTimestamp("bound_at")), names.get(rs.getString("bound_by")), str(rs.getTimestamp("last_seen_at")),
+                        headUserId != null && headUserId.equals(rs.getString("pin_set_by"))),
                 ctx.familyId());
     }
 
@@ -131,7 +138,8 @@ public class DeviceService {
         List<DeviceMember> members = access.listMembers(device.familyId(), false).stream()
                 .map(m -> new DeviceMember(m.memberId(), m.displayName(), m.ageBand()))
                 .toList();
-        return new DeviceMe(device.deviceId(), name, device.familyId(), access.familyName(device.familyId()), members);
+        return new DeviceMe(device.deviceId(), name, device.familyId(), access.familyName(device.familyId()), members,
+                dataAccess.isEnabled(device));
     }
 
     private Map<String, Object> findPairing(String code) {
@@ -149,7 +157,7 @@ public class DeviceService {
         return t == null ? null : t.toLocalDateTime().toString();
     }
 
-    private static String sha256(String s) {
+    static String sha256(String s) {
         try {
             return java.util.HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {

@@ -19,6 +19,8 @@ struct IPadMenuView: View {
     @State private var warnIdle = false
     @State private var error: String?
     @State private var toast: FAToastState?
+    @State private var dataEnabled = false
+    @State private var showingData = false
 
     private var service: FAService { FAServices.forDevice(token: binding.deviceToken) }
 
@@ -63,8 +65,14 @@ struct IPadMenuView: View {
             }
         }
         .faToast($toast)
-        .task(id: week) { await load() }
-        .task { members = (try? await service.deviceMe())?.members ?? [] }
+        .task(id: week) {
+            await load()
+            await loadDevice() // the head may have turned family data on or off
+        }
+        .fullScreenCover(isPresented: $showingData, onDismiss: { touched(); Task { await loadDevice() } }) {
+            IPadFamilyDataView(service: service, familyName: binding.familyName)
+        }
+        .task { await loadDevice() }
         .task { await idleLoop() }
     }
 
@@ -82,6 +90,14 @@ struct IPadMenuView: View {
                 FASegmented<Int>.Option(value: 1, title: "下周", subtitle: week == 1 && menu?.status == .notGenerated ? "待生成" : FACalendar.rangeLabel(weekOf: FACalendar.weekOf(offset: 1))),
             ], selection: $week)
             .frame(width: 280)
+            if dataEnabled {
+                Button { showingData = true } label: {
+                    Label("家庭数据", systemImage: "lock.fill").font(.system(size: 16, weight: .semibold))
+                        .padding(.horizontal, 16).frame(minHeight: 52)
+                        .foregroundColor(FAColor.accent).background(FAColor.accentSoft).clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
             Button {
                 after = nil
                 picking = true
@@ -250,6 +266,12 @@ struct IPadMenuView: View {
     }
 
     // MARK: - Actions
+
+    private func loadDevice() async {
+        guard let me = try? await service.deviceMe() else { return }
+        members = me.members
+        dataEnabled = me.dataEnabled ?? false
+    }
 
     private func load() async {
         do {

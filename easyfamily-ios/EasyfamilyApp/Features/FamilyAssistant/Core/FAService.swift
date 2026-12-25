@@ -66,6 +66,16 @@ protocol FAService: AnyObject {
     func startPairing(deviceName: String) async throws -> FAPairing
     func pollPairing(code: String, pollSecret: String) async throws -> FAPairingStatus
     func deviceMe() async throws -> FADeviceMe
+
+    // 8. Family data on the shared device: the head sets a PIN, the iPad unlocks with it
+    func setDevicePin(_ familyId: String, deviceId: String, pin: String) async throws
+    func removeDevicePin(_ familyId: String, deviceId: String) async throws
+    func unlockDevice(pin: String) async throws -> FADeviceUnlock
+    func lockDevice() async throws
+    func deviceFinance(month: String, unlockToken: String) async throws -> FADeviceFinance
+    func deviceBills(month: String, unlockToken: String) async throws -> [BillItemDto]
+    func deviceVehicles(unlockToken: String) async throws -> [VehicleItemDto]
+    func deviceVehicleRecords(_ vehicleId: Int64, unlockToken: String) async throws -> [MaintenanceRecordDto]
 }
 
 /// Errors with the contract's public codes, so screens can react to specific cases.
@@ -123,6 +133,10 @@ enum FAErrorText {
         case "DEVICE_ACTION_NOT_ALLOWED": return "删菜和改设置请用手机"
         case "DEVICE_MEMBER_REQUIRED": return "先选一下“我是谁”"
         case "DEVICE_PAIRING_INVALID": return "绑定码不对或已过期"
+        case "DEVICE_DATA_DISABLED": return "户主还没有为这台 iPad 打开家庭数据"
+        case "DEVICE_DATA_LOCKED": return "请输入设备密码"
+        case "DEVICE_PIN_WRONG": return "密码不对，再试一次"
+        case "DEVICE_PIN_LOCKED": return "输错次数太多，15 分钟后再试"
         default: return nil
         }
     }
@@ -130,14 +144,13 @@ enum FAErrorText {
 
 /// Picks the service implementation.
 ///
-/// The new family endpoints are still being built on feature/family-assistant-backend,
-/// so the mock is the default. Simulator launch arguments (Edit Scheme → Arguments):
-///   -faMock NO            use the real backend (Config.apiBaseURL)
+/// The real backend is the default. Simulator launch arguments (Edit Scheme → Arguments):
+///   -faMock YES           use sample data, no server needed
 ///   -faSimulate offline   menu calls fail as offline (shows the cached menu)
 ///   -faSimulate fail      "现在生成" fails
 @MainActor
 enum FAServices {
-    static var useMock: Bool { UserDefaults.standard.object(forKey: "faMock") as? Bool ?? true }
+    static var useMock: Bool { UserDefaults.standard.bool(forKey: "faMock") }
     static var simulate: String? { UserDefaults.standard.string(forKey: "faSimulate") }
 
     /// Signed-in phone user.
