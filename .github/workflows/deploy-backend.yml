@@ -125,4 +125,6 @@ jobs:
             rm -rf admin.prev
             if [ -d admin ]; then mv admin admin.prev; fi
             mv admin.new admin
-            curl -fsS http://127.0.0.1/ | grep -q '<div id="app">'
+            # follows the HTTP to HTTPS redirect, always against this server
+            curl -fsSL --resolve easyfamily.xin:80:127.0.0.1 --resolve easyfamily.xin:443:127.0.0.1 \
+              http://easyfamily.xin/ | grep -q '<div id="app">'
