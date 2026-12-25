@@ -3,7 +3,8 @@ import { getAccessToken, clearTokens } from "../auth/storage";
 import router from "../router";
 
 const http = axios.create({
-  baseURL: "http://localhost:8080",
+  // Production is served by Nginx, which proxies /api to the backend.
+  baseURL: import.meta.env.DEV ? "http://localhost:8080" : "",
   timeout: 8000
 });
 

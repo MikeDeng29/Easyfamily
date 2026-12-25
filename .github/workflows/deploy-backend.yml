@@ -1,14 +1,21 @@
-name: Deploy Backend
+name: Deploy
 
 on:
   push:
     branches: [ main ]
     paths:
       - 'easyfamily-backend/**'
+      - 'easyfamily-admin/**'
+      - '.github/workflows/deploy-backend.yml'
   workflow_dispatch:
 
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  backend:
+    name: Backend
     runs-on: ubuntu-latest
 
     steps:
@@ -39,10 +46,10 @@ jobs:
           key: ${{ secrets.ECS_SSH_KEY }}
           port: ${{ secrets.ECS_PORT }}
           source: easyfamily-backend/target/easyfamily-backend-0.0.1-SNAPSHOT.jar
-          target: /opt/easyfamily/app/
+          target: /opt/easyfamily/incoming/
           strip_components: 2
 
-      - name: Restart service
+      - name: Install JAR, restart and check health
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.ECS_HOST }}
@@ -50,6 +57,74 @@ jobs:
           key: ${{ secrets.ECS_SSH_KEY }}
           port: ${{ secrets.ECS_PORT }}
           script: |
+            set -eu
+            APP=/opt/easyfamily/app/easyfamily-backend.jar
+            healthy() {
+              for i in $(seq 1 45); do
+                if curl -fsS -o /dev/null http://127.0.0.1:8080/api/v1/public/menu/cities; then return 0; fi
+                sleep 2
+              done
+              return 1
+            }
+            if [ -f "$APP" ]; then cp "$APP" "$APP.prev"; fi
+            install -m 644 /opt/easyfamily/incoming/easyfamily-backend-0.0.1-SNAPSHOT.jar "$APP"
             systemctl restart easyfamily-backend
-            sleep 5
-            systemctl is-active easyfamily-backend
+            if healthy; then echo "backend healthy"; exit 0; fi
+            journalctl -u easyfamily-backend -n 80 --no-pager
+            if [ -f "$APP.prev" ]; then
+              echo "health check failed, restoring the previous JAR"
+              cp "$APP.prev" "$APP"
+              systemctl restart easyfamily-backend
+            fi
+            exit 1
+
+  admin:
+    name: Admin web
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: easyfamily-admin/package-lock.json
+
+      - name: Build
+        working-directory: easyfamily-admin
+        run: |
+          npm ci
+          npm run build
+          tar -czf admin.tar.gz -C dist .
+
+      - name: Upload to ECS
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.ECS_HOST }}
+          username: root
+          key: ${{ secrets.ECS_SSH_KEY }}
+          port: ${{ secrets.ECS_PORT }}
+          source: easyfamily-admin/admin.tar.gz
+          target: /opt/easyfamily/incoming/
+          strip_components: 1
+
+      - name: Publish
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.ECS_HOST }}
+          username: root
+          key: ${{ secrets.ECS_SSH_KEY }}
+          port: ${{ secrets.ECS_PORT }}
+          script: |
+            set -eu
+            cd /opt/easyfamily
+            rm -rf admin.new && mkdir admin.new
+            tar -xzf incoming/admin.tar.gz -C admin.new --no-same-owner
+            test -f admin.new/index.html
+            rm -rf admin.prev
+            if [ -d admin ]; then mv admin admin.prev; fi
+            mv admin.new admin
+            # follows the HTTP to HTTPS redirect, always against this server
+            curl -fsSL --resolve easyfamily.xin:80:127.0.0.1 --resolve easyfamily.xin:443:127.0.0.1 \
+              http://easyfamily.xin/ | grep -q '<div id="app">'
