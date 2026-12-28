@@ -29,11 +29,12 @@ struct MineView: View {
             Destination(id: "weekly_menu", title: "每周菜单", icon: "leaf.fill", color: Color(hex: 0x2E7D32), background: Color(hex: 0xE8F5E9)),
             Destination(id: "diet", title: "我的忌口和过敏", icon: "exclamationmark.shield.fill", color: AppPalette.amber, background: AppPalette.softAmber),
         ]
-        if financeRole == "head" || financeRole == "viewer" {
-            list.append(Destination(id: "finance", title: "财务健康", icon: "chart.xyaxis.line", color: AppPalette.violet, background: AppPalette.softViolet))
-            list.append(Destination(id: "assets", title: "家庭资产", icon: "chart.pie.fill", color: Color(hex: 0x2E7D32), background: Color(hex: 0xE8F5E9)))
-            list.append(Destination(id: "liabilities", title: "家庭负债", icon: "creditcard.fill", color: AppPalette.coral, background: AppPalette.softCoral))
-        }
+        // 自己的财务始终可用，与家庭角色无关
+        list.append(contentsOf: [
+            Destination(id: "finance", title: "财务健康", icon: "chart.xyaxis.line", color: AppPalette.violet, background: AppPalette.softViolet),
+            Destination(id: "assets", title: "家庭资产", icon: "chart.pie.fill", color: Color(hex: 0x2E7D32), background: Color(hex: 0xE8F5E9)),
+            Destination(id: "liabilities", title: "家庭负债", icon: "creditcard.fill", color: AppPalette.coral, background: AppPalette.softCoral),
+        ])
         if financeRole == "head" {
             list.append(Destination(id: "finance_permissions", title: "财务授权", icon: "person.badge.key.fill", color: AppPalette.violet, background: AppPalette.softViolet))
         }
@@ -47,13 +48,6 @@ struct MineView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     profileCard
-
-                    if financeRole == "viewer" {
-                        Text("你正在查看家庭财务数据")
-                            .font(.caption)
-                            .foregroundColor(AppPalette.textSecondary)
-                            .padding(.horizontal, 16)
-                    }
 
                     VStack(spacing: 0) {
                         ForEach(visibleDestinations) { destination in

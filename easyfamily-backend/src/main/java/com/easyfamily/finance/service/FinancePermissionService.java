@@ -1,5 +1,6 @@
 package com.easyfamily.finance.service;
 
+import com.easyfamily.common.exception.BusinessException;
 import com.easyfamily.family.model.Member;
 import com.easyfamily.family.service.FamilyAccessService;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,29 +19,43 @@ public class FinancePermissionService {
         this.familyAccessService = familyAccessService;
     }
 
+    /** Value of {@code ?view=} that asks for the shared data instead of the caller's own. */
+    public static final String VIEW_FAMILY = "family";
+
     /**
      * Resolves the finance role for the authenticated user, from the family they
-     * are currently in (their default family).
-     *
-     * <ol>
-     *   <li>Head of a family with other members: <b>head</b>.</li>
-     *   <li>Otherwise, if their phone appears in
-     *       {@code family_finance_permission.viewer_phone}: <b>viewer</b> of that
-     *       head's data, preferring the head of their own family.</li>
-     *   <li>Otherwise, head of a family of one: <b>head</b>. This comes after the
-     *       viewer check because every new account gets a family of its own, and a
-     *       person granted access before joining should still see the data.</li>
-     *   <li>Otherwise the role is <b>none</b>.</li>
-     * </ol>
+     * are currently in (their default family). A grant shows up in
+     * {@code headUserId} but never changes a head's role: the grantee isn't asked,
+     * so it must not take anything away from them.
      */
     public FinanceRole resolveRole(String userId, String phone) {
         String familyId = familyAccessService.ensureUserHasFamily(userId, phone);
-        List<Member> members = familyAccessService.listMembers(familyId, false);
-        boolean isHead = members.stream().anyMatch(m -> m.isHead() && userId.equals(m.userId()));
-        if (isHead && members.size() > 1) {
-            return new FinanceRole("head", null);
+        String familyHead = familyAccessService.listMembers(familyId, false).stream()
+                .filter(Member::isHead).map(Member::userId).findFirst().orElse(null);
+        String sharedBy = sharedBy(userId, phone, familyHead);
+        if (userId.equals(familyHead)) {
+            return new FinanceRole("head", sharedBy);
         }
+        return new FinanceRole(sharedBy == null ? "none" : "viewer", sharedBy);
+    }
 
+    /**
+     * Whose finances a read request gets: the caller's own unless it asks for
+     * {@code view=family}, which needs a grant.
+     */
+    public String dataOwner(String userId, String phone, String view) {
+        if (!VIEW_FAMILY.equals(view)) {
+            return userId;
+        }
+        String sharedBy = resolveRole(userId, phone).headUserId();
+        if (sharedBy == null) {
+            throw new BusinessException("FINANCE_ACCESS_DENIED", "no access to family finance");
+        }
+        return sharedBy;
+    }
+
+    /** The person who granted this phone access; the head of the user's own family comes first. */
+    private String sharedBy(String userId, String phone, String familyHead) {
         List<String> grantedBy = jdbcTemplate.queryForList(
                 "SELECT head_user_id FROM family_finance_permission WHERE viewer_phone = ? AND head_user_id <> ?" +
                 " ORDER BY created_at ASC",
@@ -48,12 +63,10 @@ public class FinancePermissionService {
                 phone,
                 userId
         );
-        if (!grantedBy.isEmpty()) {
-            String familyHead = members.stream().filter(Member::isHead).map(Member::userId).findFirst().orElse(null);
-            return new FinanceRole("viewer", grantedBy.contains(familyHead) ? familyHead : grantedBy.get(0));
+        if (grantedBy.isEmpty()) {
+            return null;
         }
-
-        return isHead ? new FinanceRole("head", null) : new FinanceRole("none", null);
+        return grantedBy.contains(familyHead) ? familyHead : grantedBy.get(0);
     }
 
     /**

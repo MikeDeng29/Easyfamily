@@ -216,11 +216,12 @@ private fun MineHome(
         MenuEntry("vehicle", "车辆", "🚗", AppPalette.Amber, Color(0xFFFFF8E1)),
         MenuEntry("bill", "账单", "💰", AppPalette.Violet, AppPalette.SoftViolet),
     )
-    val financeEntries = if (financeRole == "head" || financeRole == "viewer") listOf(
+    // 自己的财务始终可用，与家庭角色无关
+    val financeEntries = listOf(
         MenuEntry("finance", "财务健康", "📊", AppPalette.Violet, AppPalette.SoftViolet),
         MenuEntry("asset", "家庭资产", "🏛", Color(0xFF2E7D32), Color(0xFFE8F5E9)),
         MenuEntry("liability", "家庭负债", "💳", AppPalette.Error, Color(0xFFFFEBEE)),
-    ) else emptyList()
+    )
     val permEntry = if (financeRole == "head") listOf(
         MenuEntry("finance_permissions", "财务授权", "🔑", AppPalette.Violet, AppPalette.SoftViolet)
     ) else emptyList()
@@ -234,17 +235,6 @@ private fun MineHome(
             Spacer(modifier = Modifier.height(8.dp))
             ProfileCard(profile = profile, onClick = { onNavigate("profile-edit") })
             Spacer(modifier = Modifier.height(16.dp))
-        }
-
-        if (financeRole == "viewer") {
-            item {
-                Text(
-                    "你正在查看家庭财务数据",
-                    fontSize = 12.sp,
-                    color = AppPalette.TextSecondary,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
-                )
-            }
         }
 
         item {

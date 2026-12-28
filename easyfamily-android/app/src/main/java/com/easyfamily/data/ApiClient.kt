@@ -297,8 +297,8 @@ object ApiClient {
 
     // --- Asset APIs ---
 
-    suspend fun listAssets(accessToken: String): Pair<List<AssetData>, Double> = withContext(Dispatchers.IO) {
-        val json = request("GET", "/api/v1/asset", accessToken = accessToken)
+    suspend fun listAssets(accessToken: String, shared: Boolean = false): Pair<List<AssetData>, Double> = withContext(Dispatchers.IO) {
+        val json = request("GET", "/api/v1/asset" + if (shared) "?view=family" else "", accessToken = accessToken)
         val d = json.getJSONObject("data")
         val arr = d.optJSONArray("items") ?: JSONArray()
         val items = buildList {
@@ -355,8 +355,8 @@ object ApiClient {
 
     // --- Liability APIs ---
 
-    suspend fun listLiabilities(accessToken: String): Triple<List<LiabilityData>, Double, Double> = withContext(Dispatchers.IO) {
-        val json = request("GET", "/api/v1/liability", accessToken = accessToken)
+    suspend fun listLiabilities(accessToken: String, shared: Boolean = false): Triple<List<LiabilityData>, Double, Double> = withContext(Dispatchers.IO) {
+        val json = request("GET", "/api/v1/liability" + if (shared) "?view=family" else "", accessToken = accessToken)
         val d = json.getJSONObject("data")
         val arr = d.optJSONArray("items") ?: JSONArray()
         val items = buildList {
@@ -428,8 +428,9 @@ object ApiClient {
         val d = json.getJSONObject("data")
         FinanceRoleData(
             role = d.optString("role", "none"),
-            headUserId = d.optString("headUserId").takeIf { it.isNotEmpty() },
-            headName = d.optString("headName").takeIf { it.isNotEmpty() }
+            // optString 会把 JSON null 读成字符串 "null"
+            headUserId = if (d.isNull("headUserId")) null else d.getString("headUserId"),
+            headName = if (d.isNull("headName")) null else d.getString("headName")
         )
     }
 
@@ -449,8 +450,8 @@ object ApiClient {
         request("DELETE", "/api/v1/finance/permissions/$phone", accessToken = accessToken)
     }
 
-    suspend fun getHealthReport(accessToken: String, month: String): HealthReportData = withContext(Dispatchers.IO) {
-        val json = request("GET", "/api/v1/finance/health-report?month=$month", accessToken = accessToken)
+    suspend fun getHealthReport(accessToken: String, month: String, shared: Boolean = false): HealthReportData = withContext(Dispatchers.IO) {
+        val json = request("GET", "/api/v1/finance/health-report?month=$month" + if (shared) "&view=family" else "", accessToken = accessToken)
         val d = json.getJSONObject("data")
         val sugArr = d.optJSONArray("suggestions") ?: JSONArray()
         HealthReportData(
@@ -897,9 +898,12 @@ data class LiabilityData(
 
 data class FinanceRoleData(
     val role: String,
-    val headUserId: String?,
+    val headUserId: String?, // 把财务分享给我的人；户主也可能有
     val headName: String?
-)
+) {
+    /** 分享人的显示名，没有人分享时为 null */
+    val sharedByName: String? get() = if (headUserId == null) null else headName ?: "家人"
+}
 
 data class HealthReportData(
     val monthlyIncome: Double,

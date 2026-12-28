@@ -5,16 +5,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 
 /** Bills, assets and vehicles on the shared iPad, behind the PIN the head sets. */
 @ExtendWith(OutputCaptureExtension.class)
@@ -23,6 +28,9 @@ class DeviceFamilyDataTest extends FamilyAssistantTestSupport {
     private static final String PIN = "482915";
     private static final List<String> DATA_PATHS = List.of("/api/v1/device/finance?month=2026-12",
             "/api/v1/device/bills?month=2026-12", "/api/v1/device/vehicles", "/api/v1/device/vehicles/1/records");
+
+    @SpyBean
+    private PasswordEncoder passwordEncoder;
 
     private Session ipad;
     private String deviceId;
@@ -129,6 +137,19 @@ class DeviceFamilyDataTest extends FamilyAssistantTestSupport {
         token = unlocked();
         ok(HttpMethod.DELETE, devices() + "/" + deviceId + "/pin", headA, null);
         assertAll("DEVICE_DATA_DISABLED", token);
+    }
+
+    @Test
+    @DisplayName("An unlock with the old PIN that overlaps a PIN change doesn't open the new lock")
+    void pinChangedDuringUnlock() throws Exception {
+        setPin(headA);
+        doAnswer(inv -> {
+            boolean matches = (boolean) inv.callRealMethod();
+            jdbc.update("UPDATE family_device SET pin_hash = 'changed', unlock_token_hash = NULL WHERE device_id = ?", deviceId);
+            return matches;
+        }).when(passwordEncoder).matches(anyString(), anyString());
+        assertEquals("DEVICE_PIN_WRONG", code(unlock(PIN)));
+        assertNull(jdbc.queryForObject("SELECT unlock_token_hash FROM family_device WHERE device_id = ?", String.class, deviceId));
     }
 
     @Test

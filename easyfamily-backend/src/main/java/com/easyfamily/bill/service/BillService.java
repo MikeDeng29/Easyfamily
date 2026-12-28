@@ -332,9 +332,11 @@ public class BillService {
     /** Totals for the head plus every other active member of the family; members without an account count as zero. */
     public FamilyBillStats familyStats(String headUserId, String familyId, String month) {
         List<MemberStats> allMembers = new ArrayList<>();
+        Map<String, String> legacyAccounts = familyAccessService.unclaimedLegacyAccounts(familyId);
         for (Member m : familyAccessService.listMembers(familyId, false)) {
             boolean self = headUserId.equals(m.userId());
-            BillStatsDto s = m.userId() == null ? null : stats(m.userId(), month);
+            String account = m.userId() != null ? m.userId() : legacyAccounts.get(m.memberId());
+            BillStatsDto s = account == null ? null : stats(account, month);
             allMembers.add(new MemberStats(
                     self ? "self" : m.memberId(),
                     m.displayName(),

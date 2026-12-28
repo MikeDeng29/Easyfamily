@@ -47,7 +47,7 @@ struct FamilyBillView: View {
             Image(systemName: "person.3.fill")
                 .font(.system(size: 44))
                 .foregroundColor(AppPalette.textSecondary.opacity(0.4))
-            Text("在「大家庭」中添加家庭成员后，\n即可查看家庭财务汇总")
+            Text(viewModel.isHead ? "在「大家庭」中添加家庭成员后，\n即可查看家庭财务汇总" : "全家收支汇总只有户主能看")
                 .font(.subheadline)
                 .foregroundColor(AppPalette.textSecondary)
                 .multilineTextAlignment(.center)

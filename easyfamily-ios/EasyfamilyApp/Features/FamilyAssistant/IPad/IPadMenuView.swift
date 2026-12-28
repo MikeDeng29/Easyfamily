@@ -8,6 +8,7 @@ import SwiftUI
 struct IPadMenuView: View {
     let binding: FADeviceStore.Binding
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var week = 0
     @State private var menu: FAWeekMenu?
     @State private var members: [FADeviceMember] = []
@@ -65,14 +66,11 @@ struct IPadMenuView: View {
             }
         }
         .faToast($toast)
-        .task(id: week) {
-            await load()
-            await loadDevice() // the head may have turned family data on or off
-        }
+        .task(id: week) { await load() }
         .fullScreenCover(isPresented: $showingData, onDismiss: { touched(); Task { await loadDevice() } }) {
             IPadFamilyDataView(service: service, familyName: binding.familyName)
         }
-        .task { await loadDevice() }
+        .task(id: scenePhase) { await pollDevice() }
         .task { await idleLoop() }
     }
 
@@ -266,6 +264,14 @@ struct IPadMenuView: View {
     }
 
     // MARK: - Actions
+
+    /// The head turns family data on and off from a phone, so keep checking while the iPad is in use.
+    private func pollDevice() async {
+        while scenePhase == .active, !Task.isCancelled {
+            await loadDevice()
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+        }
+    }
 
     private func loadDevice() async {
         guard let me = try? await service.deviceMe() else { return }

@@ -376,7 +376,10 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 
 ### 7.2 谁能看家庭财务（手机）
 
-按默认家庭判断：户主可读写；被户主授权的手机号只读；其他成员无权限。独自一人的新用户是自己家的户主。
+- **自己的**资产、负债、财务健康始终可读写，与家庭角色无关：加入、切换家庭或被别人授权都不影响。
+- **别人分享的**：对方在“财务授权”里填了我的手机号后，`GET /asset`、`GET /liability`、`GET /finance/health-report` 加 `?view=family` 可**只读**查看对方的数据；没有授权返回 `FINANCE_ACCESS_DENIED`。不带 `view` 一律返回自己的。
+- `GET /finance/my-role` → `{role, headUserId, headName}`。`role`：`head` 默认家庭的户主（独自一人也是）；`viewer` 不是户主，但有人分享给我；`none` 其他。`headUserId`/`headName` 是分享人，**户主也可能有**；多人分享时优先取默认家庭的户主，否则取最早授权的。
+- 授权管理和 `GET /bill/family-stats` 仍只限户主。全家收支里，旧版按手机号加入、还没打开过新版的成员也计入；普通“不用 App 的家人”即使填了手机号也不计入。
 
 ---
 

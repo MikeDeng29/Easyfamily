@@ -405,8 +405,18 @@ struct LiabilityCreateRequest: Encodable {
 
 struct FinanceRoleResponse: Codable {
     let role: String        // "head" | "viewer" | "none"
-    let headUserId: String?
+    let headUserId: String? // 把财务分享给我的人；户主也可能有
     let headName: String?
+
+    /// 分享人的显示名，没有人分享时为 nil
+    var sharedByName: String? { headUserId == nil ? nil : (headName ?? "家人") }
+}
+
+/// 看自己的财务，还是别人分享给我的（只读）
+enum FinanceOwner: Hashable {
+    case mine, shared
+
+    var query: [String: String]? { self == .shared ? ["view": "family"] : nil }
 }
 
 struct PermissionListResponse: Codable {

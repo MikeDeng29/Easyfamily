@@ -349,8 +349,10 @@ enum APIService {
 
     // MARK: - Asset
 
-    static func listAssets(token: String) async throws -> AssetListResponse {
-        guard let result: AssetListResponse = try await client.request("/api/v1/asset", method: "GET", token: token) else {
+    static func listAssets(token: String, owner: FinanceOwner = .mine) async throws -> AssetListResponse {
+        guard let result: AssetListResponse = try await client.request(
+            "/api/v1/asset", method: "GET", token: token, query: owner.query
+        ) else {
             throw ApiError(message: "empty response")
         }
         return result
@@ -376,8 +378,10 @@ enum APIService {
 
     // MARK: - Liability
 
-    static func listLiabilities(token: String) async throws -> LiabilityListResponse {
-        guard let result: LiabilityListResponse = try await client.request("/api/v1/liability", method: "GET", token: token) else {
+    static func listLiabilities(token: String, owner: FinanceOwner = .mine) async throws -> LiabilityListResponse {
+        guard let result: LiabilityListResponse = try await client.request(
+            "/api/v1/liability", method: "GET", token: token, query: owner.query
+        ) else {
             throw ApiError(message: "empty response")
         }
         return result
@@ -433,9 +437,9 @@ enum APIService {
         )
     }
 
-    static func getFinancialHealthReport(token: String, month: String?) async throws -> FinancialHealthReport {
-        var query: [String: String]? = nil
-        if let month { query = ["month": month] }
+    static func getFinancialHealthReport(token: String, month: String?, owner: FinanceOwner = .mine) async throws -> FinancialHealthReport {
+        var query = owner.query
+        if let month { query = (query ?? [:]).merging(["month": month]) { $1 } }
         guard let result: FinancialHealthReport = try await client.request(
             "/api/v1/finance/health-report", method: "GET", token: token, query: query
         ) else {

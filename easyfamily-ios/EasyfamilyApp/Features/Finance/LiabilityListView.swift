@@ -16,6 +16,9 @@ struct LiabilityListView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                FinanceOwnerPicker(sharedBy: viewModel.sharedBy, owner: ownerBinding)
+                    .padding(.horizontal, 16)
+
                 // 汇总卡片
                 summaryCard
 
@@ -28,12 +31,16 @@ struct LiabilityListView: View {
                 if viewModel.isLoading {
                     ProgressView().frame(maxWidth: .infinity).padding(.top, 20)
                 } else if viewModel.liabilities.isEmpty {
-                    emptyStateView
+                    if canEdit {
+                        emptyStateView
+                    } else {
+                        Text("对方还没有录入").font(.subheadline).foregroundColor(AppPalette.textSecondary).padding(.top, 40)
+                    }
                 } else {
                     LazyVStack(spacing: 0) {
                         ForEach(viewModel.liabilities) { liability in
                             liabilityRow(liability)
-                                .onTapGesture { editingItem = liability }
+                                .onTapGesture { if canEdit { editingItem = liability } }
                             Divider().padding(.leading, 60)
                         }
                     }
@@ -50,10 +57,12 @@ struct LiabilityListView: View {
         .navigationTitle("家庭负债")
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    showAddForm = true
-                } label: {
-                    Image(systemName: "plus")
+                if canEdit {
+                    Button {
+                        showAddForm = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
                 }
             }
         }
@@ -67,9 +76,21 @@ struct LiabilityListView: View {
         }
         .task {
             if let token = session.accessToken {
+                async let sharedBy: Void = viewModel.loadSharedBy(token: token)
                 await viewModel.load(token: token)
+                await sharedBy
             }
         }
+    }
+
+    /// 别人分享的财务只读
+    private var canEdit: Bool { viewModel.owner == .mine }
+
+    private var ownerBinding: Binding<FinanceOwner> {
+        Binding(get: { viewModel.owner }, set: { owner in
+            guard let token = session.accessToken else { return }
+            Task { await viewModel.show(owner, token: token) }
+        })
     }
 
     // MARK: - Empty state
@@ -197,11 +218,13 @@ struct LiabilityListView: View {
         .padding(.vertical, 12)
         .contentShape(Rectangle())
         .swipeActions(edge: .trailing) {
-            Button(role: .destructive) {
-                guard let token = session.accessToken else { return }
-                Task { try? await viewModel.delete(token: token, id: liability.id) }
-            } label: {
-                Label("删除", systemImage: "trash")
+            if canEdit {
+                Button(role: .destructive) {
+                    guard let token = session.accessToken else { return }
+                    Task { try? await viewModel.delete(token: token, id: liability.id) }
+                } label: {
+                    Label("删除", systemImage: "trash")
+                }
             }
         }
     }

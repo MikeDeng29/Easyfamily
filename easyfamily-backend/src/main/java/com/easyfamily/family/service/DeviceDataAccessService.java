@@ -80,9 +80,13 @@ public class DeviceDataAccessService {
         }
         String token = FamilyIds.randomHex(32);
         LocalDateTime expires = now.plus(UNLOCK_TTL).withNano(0);
-        jdbc.update("UPDATE family_device SET pin_failures = 0, pin_locked_until = NULL, unlock_token_hash = ?, unlock_expires_at = ?"
-                        + " WHERE device_id = ?",
-                DeviceService.sha256(token), Timestamp.valueOf(expires), device.deviceId());
+        // Only if the PIN is still the one just checked: the head may have changed it meanwhile.
+        int unlocked = jdbc.update("UPDATE family_device SET pin_failures = 0, pin_locked_until = NULL, unlock_token_hash = ?, unlock_expires_at = ?"
+                        + " WHERE device_id = ? AND status = 'BOUND' AND pin_hash = ?",
+                DeviceService.sha256(token), Timestamp.valueOf(expires), device.deviceId(), row.get("pin_hash"));
+        if (unlocked == 0) {
+            throw new BusinessException("DEVICE_PIN_WRONG", "PIN changed");
+        }
         return new DeviceUnlock(token, expires.toString());
     }
 
