@@ -1,6 +1,7 @@
 name: Backend tests
 
-# Runs the backend test suite (H2 in-memory, no secrets needed) on every pull request.
+# Runs the backend test suite on every pull request, against MySQL 8 like production
+# (H2, the default for local runs, accepts SQL that MySQL rejects). No secrets needed.
 # No paths filter on purpose: this check is meant to be required on main, and a
 # required check that is skipped by a paths filter would block the PR forever.
 on:
@@ -16,6 +17,17 @@ jobs:
     name: Backend tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          TZ: Asia/Shanghai  # same as production; must match serverTimezone below
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s
+          --health-timeout=5s --health-retries=20
 
     steps:
       - uses: actions/checkout@v4
@@ -35,6 +47,12 @@ jobs:
 
       - name: Run tests
         working-directory: easyfamily-backend
+        env:
+          TEST_DB_PREFIX: 'jdbc:mysql://127.0.0.1:3306/test_'
+          TEST_DB_SUFFIX: '?createDatabaseIfNotExist=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai'
+          TEST_DB_USER: root
+          TEST_DB_DRIVER: com.mysql.cj.jdbc.Driver
+          TEST_DB_DIALECT: org.hibernate.dialect.MySQLDialect
         run: mvn -s settings.xml -B test
 
       - name: Upload test reports

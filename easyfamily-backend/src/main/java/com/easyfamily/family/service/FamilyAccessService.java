@@ -143,11 +143,16 @@ public class FamilyAccessService {
         if (phone == null || phone.isBlank()) {
             return;
         }
-        jdbc.update("""
-                UPDATE family_membership m SET user_id = ?, updated_at = CURRENT_TIMESTAMP
+        // Read first, then update by id: MySQL can't update a table it also reads in a subquery.
+        List<String> unclaimed = jdbc.queryForList("""
+                SELECT m.member_id FROM family_membership m
                 WHERE m.user_id IS NULL AND m.phone = ? AND m.legacy_auto_join = 1 AND m.status = 'ACTIVE'
                   AND NOT EXISTS (SELECT 1 FROM family_membership o WHERE o.family_id = m.family_id AND o.user_id = ?)
-                """, userId, phone, userId);
+                """, String.class, phone, userId);
+        for (String memberId : unclaimed) {
+            jdbc.update("UPDATE family_membership SET user_id = ?, updated_at = CURRENT_TIMESTAMP WHERE member_id = ? AND user_id IS NULL",
+                    userId, memberId);
+        }
     }
 
     public String createFamily(String userId, String phone, String name) {

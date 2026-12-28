@@ -18,11 +18,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @SpringBootTest
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 @TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:h2:mem:family_migration_${random.uuid};MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
-        "spring.datasource.username=sa",
-        "spring.datasource.password=",
-        "spring.datasource.driver-class-name=org.h2.Driver",
-        "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
+        "spring.datasource.url=${TEST_DB_PREFIX:jdbc:h2:mem:}family_migration_${random.uuid}${TEST_DB_SUFFIX:;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}",
+        "spring.datasource.username=${TEST_DB_USER:sa}",
+        "spring.datasource.password=${TEST_DB_PASSWORD:}",
+        "spring.datasource.driver-class-name=${TEST_DB_DRIVER:org.h2.Driver}",
+        "spring.jpa.properties.hibernate.dialect=${TEST_DB_DIALECT:org.hibernate.dialect.H2Dialect}",
         "easyfamily.query.provider-key=simulated",
         "easyfamily.query.aliyun-market.base-url=https://example.aliyun-market.com",
         "easyfamily.query.aliyun-market.path=/phone/binding/query",
