@@ -104,8 +104,11 @@ fun FinancialHealthScreen(
         }
 
         when (selectedTab) {
-            0 -> HealthTab(uiState = uiState)
-            1 -> FamilyBillTab(stats = uiState.familyBillStats)
+            0 -> Column(modifier = Modifier.fillMaxSize()) {
+                FinanceOwnerTabs(uiState.financeRole?.sharedByName, uiState.shared, onChange = viewModel::show)
+                HealthTab(uiState = uiState)
+            }
+            1 -> FamilyBillTab(stats = uiState.familyBillStats, isHead = uiState.financeRole?.role != "viewer" && uiState.financeRole?.role != "none")
         }
     }
 }
@@ -445,10 +448,10 @@ private fun ActivationStep(number: String, text: String) {
 }
 
 @Composable
-private fun FamilyBillTab(stats: FamilyBillStatsData?) {
+private fun FamilyBillTab(stats: FamilyBillStatsData?, isHead: Boolean) {
     if (stats == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-            Text("暂无家庭账单数据", color = AppPalette.TextSecondary)
+            Text(if (isHead) "暂无家庭账单数据" else "全家收支汇总只有户主能看", color = AppPalette.TextSecondary)
         }
         return
     }

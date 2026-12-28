@@ -400,6 +400,8 @@ struct FADevice: Identifiable, Codable, Hashable {
     var boundAt: String?
     var boundByName: String?
     var lastSeenAt: String?
+    /// The head has set a PIN, so this iPad can show bills, assets and vehicles.
+    var dataEnabled: Bool?
     var id: String { deviceId }
 }
 
@@ -432,4 +434,16 @@ struct FADeviceMe: Codable, Hashable {
     let familyId: String
     let familyName: String
     let members: [FADeviceMember]
+    var dataEnabled: Bool?
+}
+
+struct FADeviceUnlock: Codable, Hashable {
+    let unlockToken: String
+    let expiresAt: String
+}
+
+struct FADeviceFinance: Codable {
+    let month: String
+    let report: FinancialHealthReport
+    let familyStats: FamilyBillStats
 }

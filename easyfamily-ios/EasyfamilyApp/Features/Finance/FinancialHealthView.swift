@@ -39,6 +39,9 @@ struct FinancialHealthView: View {
         .onChange(of: viewModel.selectedMonth) {
             Task { await loadData() }
         }
+        .onChange(of: viewModel.owner) {
+            Task { await loadData() }
+        }
     }
 
     // MARK: - Month Picker
@@ -65,6 +68,9 @@ struct FinancialHealthView: View {
 
     private var healthTab: some View {
         ScrollView {
+            FinanceOwnerPicker(sharedBy: viewModel.sharedBy, owner: $viewModel.owner)
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
             if viewModel.isLoading {
                 ProgressView()
                     .frame(maxWidth: .infinity)

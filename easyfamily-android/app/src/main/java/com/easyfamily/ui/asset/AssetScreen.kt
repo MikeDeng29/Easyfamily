@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.easyfamily.data.AssetData
+import com.easyfamily.ui.finance.FinanceOwnerTabs
 import com.easyfamily.ui.theme.AppPalette
 import kotlinx.coroutines.launch
 
@@ -68,7 +69,10 @@ fun AssetScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(Unit) {
+        viewModel.loadSharedBy()
+        viewModel.load()
+    }
 
     Column(
         modifier = Modifier
@@ -81,10 +85,14 @@ fun AssetScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("家庭资产", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = AppPalette.TextPrimary)
-            IconButton(onClick = { showAddSheet = true }) {
-                Icon(Icons.Default.Add, contentDescription = "添加", tint = AssetGreen)
+            if (!uiState.shared) {
+                IconButton(onClick = { showAddSheet = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "添加", tint = AssetGreen)
+                }
             }
         }
+
+        FinanceOwnerTabs(uiState.sharedBy, uiState.shared, onChange = viewModel::show)
 
         // Summary card
         Box(
@@ -119,7 +127,11 @@ fun AssetScreen(
                 color = AssetGreen
             )
         } else if (uiState.assets.isEmpty()) {
-            AssetEmptyState(onAdd = { showAddSheet = true })
+            if (uiState.shared) {
+                Text("对方还没有录入", fontSize = 14.sp, color = AppPalette.TextSecondary, modifier = Modifier.padding(top = 24.dp))
+            } else {
+                AssetEmptyState(onAdd = { showAddSheet = true })
+            }
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -128,6 +140,7 @@ fun AssetScreen(
                 items(uiState.assets, key = { it.id }) { asset ->
                     AssetRow(
                         asset = asset,
+                        readOnly = uiState.shared,
                         onClick = { editItem = asset },
                         onDelete = { viewModel.deleteAsset(asset.id) }
                     )
@@ -208,13 +221,14 @@ private fun AssetEmptyState(onAdd: () -> Unit) {
 @Composable
 private fun AssetRow(
     asset: AssetData,
+    readOnly: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(enabled = !readOnly, onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = AppPalette.Surface)
     ) {
@@ -247,13 +261,15 @@ private fun AssetRow(
                 fontSize = 15.sp,
                 color = AssetGreenLight
             )
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = "删除",
-                    tint = AppPalette.TextSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
+            if (!readOnly) {
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = "删除",
+                        tint = AppPalette.TextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
     }

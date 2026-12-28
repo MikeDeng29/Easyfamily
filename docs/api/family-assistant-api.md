@@ -353,7 +353,33 @@ PUT 只收 `{city, cuisines}`，仅户主。`city` 2–10 个汉字，自动去�
 
 `qrPayload` = `easyfamily://bind-device?code=<pairingCode>`。`Device`：`{deviceId, deviceName, boundAt, boundByName, lastSeenAt}`。
 
-设备凭证：不过期，直到解绑；换户主后仍然有效。设备凭证能调：`GET /api/v1/menu/weekly`、`POST /api/v1/menu/items`、`PUT/DELETE /api/v1/menu/items/{id}/like`、`GET /api/v1/device/me`。其他接口一律 `UNAUTHORIZED`。
+设备凭证：不过期，直到解绑；换户主后仍然有效。设备凭证能调：`GET /api/v1/menu/weekly`、`POST /api/v1/menu/items`、`PUT/DELETE /api/v1/menu/items/{id}/like`、`GET /api/v1/device/me`，以及 7.1 的接口。其他接口一律 `UNAUTHORIZED`。
+
+### 7.1 家庭数据（账单、资产、车辆）
+
+默认关闭。户主为某台 iPad 设置 6 位数字密码后，iPad 输入密码可以**只读**查看户主在手机上能看到的内容：户主自己的账单、资产、负债、车辆，以及每位家人的收支合计（不含家人的账单明细）。
+
+| 方法 | 路径 | 鉴权 | 说明 |
+|---|---|---|---|
+| PUT | `/api/v1/families/{familyId}/devices/{deviceId}/pin` | 户主 | `{pin: "6 位数字"}`，打开或更换密码；已解锁的会话立即失效 |
+| DELETE | `/api/v1/families/{familyId}/devices/{deviceId}/pin` | 户主 | 关闭 |
+| POST | `/api/v1/device/unlock` | 设备凭证 | `{pin}` → `{unlockToken, expiresAt}`，15 分钟有效。连续输错 5 次锁 15 分钟 |
+| POST | `/api/v1/device/lock` | 设备凭证 | 立即锁定 |
+| GET | `/api/v1/device/finance?month=2026-12` | 设备凭证 + `X-Device-Unlock` | `{month, report, familyStats}`，结构同 `/finance/health-report` 和 `/bill/family-stats` |
+| GET | `/api/v1/device/bills?month=2026-12` | 同上 | 结构同 `GET /bill` |
+| GET | `/api/v1/device/vehicles`、`/api/v1/device/vehicles/{id}/records` | 同上 | 结构同手机端接口 |
+
+- `Device` 和 `/device/me` 增加 `dataEnabled`。
+- 换户主后，原户主设的密码失效，新户主要重新设置；不会自动显示新户主的数据。
+- `X-Device-Unlock` 和密码不写入接口日志。
+- 错误码：`DEVICE_DATA_DISABLED` 未打开、`DEVICE_DATA_LOCKED` 需要输入密码、`DEVICE_PIN_WRONG` 密码不对、`DEVICE_PIN_LOCKED` 输错次数太多。
+
+### 7.2 谁能看家庭财务（手机）
+
+- **自己的**资产、负债、财务健康始终可读写，与家庭角色无关：加入、切换家庭或被别人授权都不影响。
+- **别人分享的**：对方在“财务授权”里填了我的手机号后，`GET /asset`、`GET /liability`、`GET /finance/health-report` 加 `?view=family` 可**只读**查看对方的数据；没有授权返回 `FINANCE_ACCESS_DENIED`。不带 `view` 一律返回自己的。
+- `GET /finance/my-role` → `{role, headUserId, headName}`。`role`：`head` 默认家庭的户主（独自一人也是）；`viewer` 不是户主，但有人分享给我；`none` 其他。`headUserId`/`headName` 是分享人，**户主也可能有**；多人分享时优先取默认家庭的户主，否则取最早授权的。
+- 授权管理和 `GET /bill/family-stats` 仍只限户主。全家收支里，旧版按手机号加入、还没打开过新版的成员也计入；普通“不用 App 的家人”即使填了手机号也不计入。
 
 ---
 

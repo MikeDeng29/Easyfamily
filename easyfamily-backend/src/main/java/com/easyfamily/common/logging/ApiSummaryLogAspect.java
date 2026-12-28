@@ -34,8 +34,12 @@ public class ApiSummaryLogAspect {
     private static final int MAX_LOG_TEXT_LENGTH = 1500;
     private static final Set<String> SENSITIVE_KEYS = Set.of(
             "password", "pwd", "token", "smscode", "authorization", "secret", "appcode",
-            "amount", "note"
+            "amount", "note",
+            // family finances: totals, breakdowns and per-member figures
+            "asset", "liabilit", "income", "expense", "savings", "networth", "balance", "payment"
     );
+    /** Too short or common to match as part of a longer key. */
+    private static final Set<String> SENSITIVE_EXACT_KEYS = Set.of("pin", "value");
     private static final Set<String> PHONE_KEY_TOKENS = Set.of("phone");
     private static final java.util.regex.Pattern PHONE_PATTERN = java.util.regex.Pattern.compile("^1\\d{10}$");
 
@@ -206,6 +210,9 @@ public class ApiSummaryLogAspect {
 
     private boolean isSensitiveKey(String key) {
         String lower = key.toLowerCase(Locale.ROOT);
+        if (SENSITIVE_EXACT_KEYS.contains(lower)) {
+            return true;
+        }
         for (String token : SENSITIVE_KEYS) {
             if (lower.contains(token)) {
                 return true;

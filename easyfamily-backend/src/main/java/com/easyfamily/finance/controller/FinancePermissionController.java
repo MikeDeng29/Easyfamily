@@ -36,8 +36,8 @@ public class FinancePermissionController {
     /**
      * GET /api/v1/finance/my-role
      *
-     * Returns the caller's role in the family finance system plus, when they
-     * are a viewer, the head's display name.
+     * Returns the caller's role in the family finance system plus, when someone
+     * shared their finances with them ({@code view=family}), who that is.
      */
     @GetMapping("/my-role")
     public ApiResponse<MyRoleResponse> myRole() {
@@ -45,10 +45,7 @@ public class FinancePermissionController {
         FinanceRole role = financePermissionService.resolveRole(user.userId(), user.phone());
 
         String headUserId = role.headUserId();
-        String headName = null;
-        if (role.isViewer() && headUserId != null) {
-            headName = resolveHeadName(headUserId);
-        }
+        String headName = headUserId == null ? null : resolveHeadName(headUserId);
 
         return ApiResponse.ok(new MyRoleResponse(role.role(), headUserId, headName));
     }

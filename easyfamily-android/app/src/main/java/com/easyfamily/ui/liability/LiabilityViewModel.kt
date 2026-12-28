@@ -17,6 +17,8 @@ data class LiabilityUiState(
     val liabilities: List<LiabilityData> = emptyList(),
     val totalBalance: Double = 0.0,
     val totalMonthlyPayment: Double = 0.0,
+    val sharedBy: String? = null, // 把财务分享给我的人
+    val shared: Boolean = false,  // 正在看对方的（只读）
     val loading: Boolean = false,
     val error: String? = null
 )
@@ -31,12 +33,26 @@ class LiabilityViewModel @Inject constructor(
 
     private suspend fun token(): String = authDataStore.accessToken.first()
 
+    fun loadSharedBy() {
+        viewModelScope.launch {
+            val role = runCatching { ApiClient.getFinanceRole(token()) }.getOrNull() ?: return@launch
+            _uiState.value = _uiState.value.copy(sharedBy = role.sharedByName)
+        }
+    }
+
+    fun show(shared: Boolean) {
+        _uiState.value = _uiState.value.copy(shared = shared, liabilities = emptyList(), totalBalance = 0.0, totalMonthlyPayment = 0.0)
+        load()
+    }
+
     fun load() {
+        val shared = _uiState.value.shared
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(loading = true, error = null)
             try {
                 val t = token()
-                val (items, total, monthly) = ApiClient.listLiabilities(t)
+                val (items, total, monthly) = ApiClient.listLiabilities(t, shared)
+                if (shared != _uiState.value.shared) return@launch // 加载期间切换了
                 _uiState.value = _uiState.value.copy(
                     liabilities = items,
                     totalBalance = total,
@@ -44,6 +60,7 @@ class LiabilityViewModel @Inject constructor(
                     loading = false
                 )
             } catch (e: Exception) {
+                if (shared != _uiState.value.shared) return@launch
                 _uiState.value = _uiState.value.copy(loading = false, error = e.message)
             }
         }

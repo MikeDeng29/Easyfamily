@@ -22,6 +22,7 @@ data class FinanceUiState(
     val healthReport: HealthReportData? = null,
     val familyBillStats: FamilyBillStatsData? = null,
     val financeRole: FinanceRoleData? = null,
+    val shared: Boolean = false, // 正在看别人分享给我的（只读）
     val loading: Boolean = false,
     val error: String? = null
 )
@@ -41,19 +42,31 @@ class FinanceViewModel @Inject constructor(
 
     private suspend fun token(): String = authDataStore.accessToken.first()
 
+    fun show(shared: Boolean) {
+        _uiState.value = _uiState.value.copy(shared = shared, healthReport = null)
+        loadAll()
+    }
+
     fun loadAll() {
+        val shared = _uiState.value.shared
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(loading = true, error = null)
             try {
                 val t = token()
                 val month = _uiState.value.selectedMonth
-                val report = runCatching { ApiClient.getHealthReport(t, month) }.getOrNull()
+                val report = runCatching { ApiClient.getHealthReport(t, month, shared) }.getOrNull()
                 val billStats = runCatching { ApiClient.getFamilyBillStats(t, month) }.getOrNull()
                 val role = runCatching { ApiClient.getFinanceRole(t) }.getOrNull()
+                if (shared != _uiState.value.shared || month != _uiState.value.selectedMonth) return@launch // 加载期间切换了
+                if (shared && role != null && role.sharedByName == null) { // 对方撤销了授权，回到自己的
+                    _uiState.value = _uiState.value.copy(financeRole = role)
+                    show(false)
+                    return@launch
+                }
                 _uiState.value = _uiState.value.copy(
                     healthReport = report,
                     familyBillStats = billStats,
-                    financeRole = role,
+                    financeRole = role ?: _uiState.value.financeRole,
                     loading = false
                 )
             } catch (e: Exception) {

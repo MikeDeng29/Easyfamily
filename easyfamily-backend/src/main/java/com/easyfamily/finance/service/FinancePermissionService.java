@@ -1,5 +1,8 @@
 package com.easyfamily.finance.service;
 
+import com.easyfamily.common.exception.BusinessException;
+import com.easyfamily.family.model.Member;
+import com.easyfamily.family.service.FamilyAccessService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -9,49 +12,61 @@ import java.util.List;
 public class FinancePermissionService {
 
     private final JdbcTemplate jdbcTemplate;
+    private final FamilyAccessService familyAccessService;
 
-    public FinancePermissionService(JdbcTemplate jdbcTemplate) {
+    public FinancePermissionService(JdbcTemplate jdbcTemplate, FamilyAccessService familyAccessService) {
         this.jdbcTemplate = jdbcTemplate;
+        this.familyAccessService = familyAccessService;
+    }
+
+    /** Value of {@code ?view=} that asks for the shared data instead of the caller's own. */
+    public static final String VIEW_FAMILY = "family";
+
+    /**
+     * Resolves the finance role for the authenticated user, from the family they
+     * are currently in (their default family). A grant shows up in
+     * {@code headUserId} but never changes a head's role: the grantee isn't asked,
+     * so it must not take anything away from them.
+     */
+    public FinanceRole resolveRole(String userId, String phone) {
+        String familyId = familyAccessService.ensureUserHasFamily(userId, phone);
+        String familyHead = familyAccessService.listMembers(familyId, false).stream()
+                .filter(Member::isHead).map(Member::userId).findFirst().orElse(null);
+        String sharedBy = sharedBy(userId, phone, familyHead);
+        if (userId.equals(familyHead)) {
+            return new FinanceRole("head", sharedBy);
+        }
+        return new FinanceRole(sharedBy == null ? "none" : "viewer", sharedBy);
     }
 
     /**
-     * Resolves the finance role for the authenticated user.
-     *
-     * <ol>
-     *   <li>If the user has any row in {@code family_members} as the owner
-     *       ({@code user_id = userId}) they are a <b>head</b>.</li>
-     *   <li>Otherwise, if their phone appears in
-     *       {@code family_finance_permission.viewer_phone}, they are a
-     *       <b>viewer</b> and {@code headUserId} is populated with the
-     *       corresponding {@code head_user_id}.</li>
-     *   <li>Otherwise the role is <b>none</b>.</li>
-     * </ol>
+     * Whose finances a read request gets: the caller's own unless it asks for
+     * {@code view=family}, which needs a grant.
      */
-    public FinanceRole resolveRole(String userId, String phone) {
-        // 1. Check head: at least one family member record owned by this user
-        Integer headCount = jdbcTemplate.queryForObject(
-                "SELECT COUNT(1) FROM family_members WHERE user_id = ? LIMIT 1",
-                Integer.class,
+    public String dataOwner(String userId, String phone, String view) {
+        if (!VIEW_FAMILY.equals(view)) {
+            return userId;
+        }
+        String sharedBy = resolveRole(userId, phone).headUserId();
+        if (sharedBy == null) {
+            throw new BusinessException("FINANCE_ACCESS_DENIED", "no access to family finance");
+        }
+        return sharedBy;
+    }
+
+    /** The person who granted this phone access; the head of the user's own family comes first. */
+    private String sharedBy(String userId, String phone, String familyHead) {
+        List<String> grantedBy = jdbcTemplate.queryForList(
+                "SELECT head_user_id FROM family_finance_permission WHERE viewer_phone = ? AND head_user_id <> ?" +
+                " ORDER BY created_at ASC",
+                String.class,
+                phone,
                 userId
         );
-        if (headCount != null && headCount > 0) {
-            return new FinanceRole("head", null);
+        if (grantedBy.isEmpty()) {
+            return null;
         }
-
-        // 2. Check viewer: this phone is in an authorised viewers list
-        List<String> headUserIds = jdbcTemplate.queryForList(
-                "SELECT p.head_user_id" +
-                " FROM family_finance_permission p" +
-                " WHERE p.viewer_phone = ?" +
-                " LIMIT 1",
-                String.class,
-                phone
-        );
-        if (!headUserIds.isEmpty()) {
-            return new FinanceRole("viewer", headUserIds.get(0));
-        }
-
-        return new FinanceRole("none", null);
+        return grantedBy.contains(familyHead) ? familyHead : grantedBy.get(0);
     }
 
     /**

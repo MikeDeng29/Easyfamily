@@ -234,6 +234,20 @@ public class FamilyService {
         return new FamilyMemberItem(m.memberId(), m.displayName(), m.phone(), m.relation());
     }
 
+    /** Chinese label for a stored relation code; older rows may hold free text, which is kept. */
+    public static String relationLabel(String relation) {
+        if (relation == null) return "家人";
+        return switch (relation) {
+            case "SPOUSE" -> "配偶";
+            case "CHILD" -> "子女";
+            case "PARENT" -> "父母";
+            case "SIBLING" -> "兄弟姐妹";
+            case "GRANDPARENT" -> "祖辈";
+            case "OTHER" -> "家人";
+            default -> relation;
+        };
+    }
+
     private static String mapLegacyRelation(String raw) {
         if (raw == null) return null;
         return switch (raw.trim()) {

@@ -8,6 +8,7 @@ import SwiftUI
 struct IPadMenuView: View {
     let binding: FADeviceStore.Binding
 
+    @Environment(\.scenePhase) private var scenePhase
     @State private var week = 0
     @State private var menu: FAWeekMenu?
     @State private var members: [FADeviceMember] = []
@@ -19,6 +20,8 @@ struct IPadMenuView: View {
     @State private var warnIdle = false
     @State private var error: String?
     @State private var toast: FAToastState?
+    @State private var dataEnabled = false
+    @State private var showingData = false
 
     private var service: FAService { FAServices.forDevice(token: binding.deviceToken) }
 
@@ -64,7 +67,10 @@ struct IPadMenuView: View {
         }
         .faToast($toast)
         .task(id: week) { await load() }
-        .task { members = (try? await service.deviceMe())?.members ?? [] }
+        .fullScreenCover(isPresented: $showingData, onDismiss: { touched(); Task { await loadDevice() } }) {
+            IPadFamilyDataView(service: service, familyName: binding.familyName)
+        }
+        .task(id: scenePhase) { await pollDevice() }
         .task { await idleLoop() }
     }
 
@@ -82,6 +88,14 @@ struct IPadMenuView: View {
                 FASegmented<Int>.Option(value: 1, title: "下周", subtitle: week == 1 && menu?.status == .notGenerated ? "待生成" : FACalendar.rangeLabel(weekOf: FACalendar.weekOf(offset: 1))),
             ], selection: $week)
             .frame(width: 280)
+            if dataEnabled {
+                Button { showingData = true } label: {
+                    Label("家庭数据", systemImage: "lock.fill").font(.system(size: 16, weight: .semibold))
+                        .padding(.horizontal, 16).frame(minHeight: 52)
+                        .foregroundColor(FAColor.accent).background(FAColor.accentSoft).clipShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
             Button {
                 after = nil
                 picking = true
@@ -250,6 +264,20 @@ struct IPadMenuView: View {
     }
 
     // MARK: - Actions
+
+    /// The head turns family data on and off from a phone, so keep checking while the iPad is in use.
+    private func pollDevice() async {
+        while scenePhase == .active, !Task.isCancelled {
+            await loadDevice()
+            try? await Task.sleep(nanoseconds: 15_000_000_000)
+        }
+    }
+
+    private func loadDevice() async {
+        guard let me = try? await service.deviceMe() else { return }
+        members = me.members
+        dataEnabled = me.dataEnabled ?? false
+    }
 
     private func load() async {
         do {

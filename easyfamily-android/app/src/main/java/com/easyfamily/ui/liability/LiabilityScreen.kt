@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.easyfamily.data.LiabilityData
+import com.easyfamily.ui.finance.FinanceOwnerTabs
 import com.easyfamily.ui.theme.AppPalette
 import kotlinx.coroutines.launch
 
@@ -67,7 +68,10 @@ fun LiabilityScreen(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(Unit) { viewModel.load() }
+    LaunchedEffect(Unit) {
+        viewModel.loadSharedBy()
+        viewModel.load()
+    }
 
     Column(
         modifier = Modifier
@@ -80,10 +84,14 @@ fun LiabilityScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("家庭负债", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = AppPalette.TextPrimary)
-            IconButton(onClick = { showAddSheet = true }) {
-                Icon(Icons.Default.Add, contentDescription = "添加", tint = LiabilityRed)
+            if (!uiState.shared) {
+                IconButton(onClick = { showAddSheet = true }) {
+                    Icon(Icons.Default.Add, contentDescription = "添加", tint = LiabilityRed)
+                }
             }
         }
+
+        FinanceOwnerTabs(uiState.sharedBy, uiState.shared, onChange = viewModel::show)
 
         // Summary card
         Box(
@@ -128,7 +136,11 @@ fun LiabilityScreen(
                 color = LiabilityRed
             )
         } else if (uiState.liabilities.isEmpty()) {
-            LiabilityEmptyState(onAdd = { showAddSheet = true })
+            if (uiState.shared) {
+                Text("对方还没有录入", fontSize = 14.sp, color = AppPalette.TextSecondary, modifier = Modifier.padding(top = 24.dp))
+            } else {
+                LiabilityEmptyState(onAdd = { showAddSheet = true })
+            }
         } else {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -137,6 +149,7 @@ fun LiabilityScreen(
                 items(uiState.liabilities, key = { it.id }) { liability ->
                     LiabilityRow(
                         liability = liability,
+                        readOnly = uiState.shared,
                         onClick = { editItem = liability },
                         onDelete = { viewModel.deleteLiability(liability.id) }
                     )
@@ -217,13 +230,14 @@ private fun LiabilityEmptyState(onAdd: () -> Unit) {
 @Composable
 private fun LiabilityRow(
     liability: LiabilityData,
+    readOnly: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
     ElevatedCard(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
+            .clickable(enabled = !readOnly, onClick = onClick),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.elevatedCardColors(containerColor = AppPalette.Surface)
     ) {
@@ -265,13 +279,15 @@ private fun LiabilityRow(
                     if (ir > 0) Text("${ir}%/年", fontSize = 11.sp, color = AppPalette.TextSecondary)
                 }
             }
-            IconButton(onClick = onDelete) {
-                Icon(
-                    Icons.Default.Delete,
-                    contentDescription = "删除",
-                    tint = AppPalette.TextSecondary,
-                    modifier = Modifier.size(18.dp)
-                )
+            if (!readOnly) {
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        Icons.Default.Delete,
+                        contentDescription = "删除",
+                        tint = AppPalette.TextSecondary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
     }

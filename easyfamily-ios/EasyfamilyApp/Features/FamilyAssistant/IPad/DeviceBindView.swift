@@ -49,6 +49,7 @@ struct DeviceBindView: View {
                 Text("• iPad 绑定的是家庭，不登录个人账号。换户主后仍有效，户主解绑后失效。")
                 Text("• 在 iPad 上只能看菜单、点喜欢、加菜；点之前先选“我是谁”。")
                 Text("• 不显示谁不在家、去了哪，也不显示忌口和过敏。")
+                Text("• 账单、资产和车辆默认不显示。户主在手机上设置密码后，输入密码才能看。")
             }
             .font(.system(size: 14)).foregroundColor(FAColor.ink2).frame(maxWidth: 560, alignment: .leading)
             if FAServices.useMock {

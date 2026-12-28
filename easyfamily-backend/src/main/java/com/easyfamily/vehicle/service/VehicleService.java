@@ -23,7 +23,7 @@ public class VehicleService {
 
     public List<VehicleItem> listVehicles(String userId) {
         return jdbcTemplate.query(
-                "SELECT id, plate_number, brand, model, year FROM vehicles WHERE user_id = ? ORDER BY created_at DESC",
+                "SELECT id, plate_number, brand, model, `year` FROM vehicles WHERE user_id = ? ORDER BY created_at DESC",
                 (rs, rowNum) -> new VehicleItem(
                         rs.getLong("id"),
                         rs.getString("plate_number"),
@@ -39,7 +39,7 @@ public class VehicleService {
         var keyHolder = new GeneratedKeyHolder();
         jdbcTemplate.update(con -> {
             var ps = con.prepareStatement(
-                    "INSERT INTO vehicles(user_id, plate_number, brand, model, year, created_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
+                    "INSERT INTO vehicles(user_id, plate_number, brand, model, `year`, created_at) VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)",
                     Statement.RETURN_GENERATED_KEYS
             );
             ps.setString(1, userId);
@@ -55,7 +55,7 @@ public class VehicleService {
 
     public VehicleItem updateVehicle(String userId, Long vehicleId, VehicleUpdateRequest request) {
         int affected = jdbcTemplate.update(
-                "UPDATE vehicles SET plate_number = ?, brand = ?, model = ?, year = ? WHERE id = ? AND user_id = ?",
+                "UPDATE vehicles SET plate_number = ?, brand = ?, model = ?, `year` = ? WHERE id = ? AND user_id = ?",
                 request.plateNumber(), request.brand(), request.model(), request.year(), vehicleId, userId
         );
         if (affected == 0) {

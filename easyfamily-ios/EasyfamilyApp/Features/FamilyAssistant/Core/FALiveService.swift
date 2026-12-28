@@ -20,7 +20,8 @@ final class FALiveService: FAService {
     // MARK: - Transport
 
     private func call<T: Decodable>(_ method: String, _ path: String, query: [String: String?] = [:],
-                                    body: (any Encodable)? = nil, actingMemberId: String? = nil) async throws -> T {
+                                    body: (any Encodable)? = nil, actingMemberId: String? = nil,
+                                    unlockToken: String? = nil) async throws -> T {
         var components = URLComponents(string: Config.apiBaseURL + path)
         let items = query.compactMap { k, v in v.map { URLQueryItem(name: k, value: $0) } }
         if !items.isEmpty { components?.queryItems = items }
@@ -33,6 +34,7 @@ final class FALiveService: FAService {
             r.setValue("application/json", forHTTPHeaderField: "Content-Type")
             if let token { r.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
             if let actingMemberId { r.setValue(actingMemberId, forHTTPHeaderField: "X-Acting-Member") }
+            if let unlockToken { r.setValue(unlockToken, forHTTPHeaderField: "X-Device-Unlock") }
             if let body { r.httpBody = try encoder.encode(body) }
             return r
         }
@@ -284,4 +286,36 @@ final class FALiveService: FAService {
     }
 
     func deviceMe() async throws -> FADeviceMe { try await call("GET", "/api/v1/device/me") }
+
+    // MARK: - 8. Family data on the shared device
+
+    func setDevicePin(_ familyId: String, deviceId: String, pin: String) async throws {
+        try await send("PUT", "/api/v1/families/\(esc(familyId))/devices/\(esc(deviceId))/pin", body: ["pin": pin])
+    }
+
+    func removeDevicePin(_ familyId: String, deviceId: String) async throws {
+        try await send("DELETE", "/api/v1/families/\(esc(familyId))/devices/\(esc(deviceId))/pin")
+    }
+
+    func unlockDevice(pin: String) async throws -> FADeviceUnlock {
+        try await call("POST", "/api/v1/device/unlock", body: ["pin": pin])
+    }
+
+    func lockDevice() async throws { try await send("POST", "/api/v1/device/lock") }
+
+    func deviceFinance(month: String, unlockToken: String) async throws -> FADeviceFinance {
+        try await call("GET", "/api/v1/device/finance", query: ["month": month], unlockToken: unlockToken)
+    }
+
+    func deviceBills(month: String, unlockToken: String) async throws -> [BillItemDto] {
+        try await call("GET", "/api/v1/device/bills", query: ["month": month], unlockToken: unlockToken)
+    }
+
+    func deviceVehicles(unlockToken: String) async throws -> [VehicleItemDto] {
+        try await call("GET", "/api/v1/device/vehicles", unlockToken: unlockToken)
+    }
+
+    func deviceVehicleRecords(_ vehicleId: Int64, unlockToken: String) async throws -> [MaintenanceRecordDto] {
+        try await call("GET", "/api/v1/device/vehicles/\(vehicleId)/records", unlockToken: unlockToken)
+    }
 }
