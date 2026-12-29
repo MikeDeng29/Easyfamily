@@ -53,6 +53,8 @@
 		8F361BE37CD718FDDC981EFC /* QueryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27348EA2D3E48842B03189C5 /* QueryView.swift */; };
 		A1D0F4C2E7B34958AC610D32 /* IPadFamilyDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1D0F4C2E7B34958AC610D31 /* IPadFamilyDataView.swift */; };
 		8FC6759208CE34170B1A72C7 /* IPadMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF6ABFDEF45D61C33180229E /* IPadMenuView.swift */; };
+		A1B0C2D3E4F5061728394A01 /* IPadWeekBoard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B0C2D3E4F5061728394A02 /* IPadWeekBoard.swift */; };
+		A1B0C2D3E4F5061728394A03 /* IPadMealPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B0C2D3E4F5061728394A04 /* IPadMealPanel.swift */; };
 		90171D8B4C54820C16F72055 /* ChatViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6815F147E29673CB945061CC /* ChatViewModel.swift */; };
 		9031B70B916843A923138A36 /* LocationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46CFE19AA1EB01B303E3A587 /* LocationManager.swift */; };
 		921A6E841770D8F3D70A394B /* FAModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8E21CE1FF25D7ABB70FAB09 /* FAModels.swift */; };
@@ -165,6 +167,8 @@
 		BF60DD9AACAF3C5494A954D8 /* EasyfamilyAppUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EasyfamilyAppUITests.swift; sourceTree = "<group>"; };
 		A1D0F4C2E7B34958AC610D31 /* IPadFamilyDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadFamilyDataView.swift; sourceTree = "<group>"; };
 		CF6ABFDEF45D61C33180229E /* IPadMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadMenuView.swift; sourceTree = "<group>"; };
+		A1B0C2D3E4F5061728394A02 /* IPadWeekBoard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadWeekBoard.swift; sourceTree = "<group>"; };
+		A1B0C2D3E4F5061728394A04 /* IPadMealPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IPadMealPanel.swift; sourceTree = "<group>"; };
 		D5C68F04ECCBF417532D7C6A /* VehicleFormView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleFormView.swift; sourceTree = "<group>"; };
 		D76E63F6D687AC4E59645F69 /* LiabilityViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiabilityViewModel.swift; sourceTree = "<group>"; };
 		D8E21CE1FF25D7ABB70FAB09 /* FAModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FAModels.swift; sourceTree = "<group>"; };
@@ -270,6 +274,8 @@
 				8F16A1A33244F24976AB5913 /* FADeviceStore.swift */,
 				A1D0F4C2E7B34958AC610D31 /* IPadFamilyDataView.swift */,
 				CF6ABFDEF45D61C33180229E /* IPadMenuView.swift */,
+				A1B0C2D3E4F5061728394A02 /* IPadWeekBoard.swift */,
+				A1B0C2D3E4F5061728394A04 /* IPadMealPanel.swift */,
 			);
 			path = IPad;
 			sourceTree = "<group>";
@@ -653,6 +659,8 @@
 				EF28FE1E04CFFE5D83F9DA5B /* HomeViewModel.swift in Sources */,
 				A1D0F4C2E7B34958AC610D32 /* IPadFamilyDataView.swift in Sources */,
 				8FC6759208CE34170B1A72C7 /* IPadMenuView.swift in Sources */,
+				A1B0C2D3E4F5061728394A01 /* IPadWeekBoard.swift in Sources */,
+				A1B0C2D3E4F5061728394A03 /* IPadMealPanel.swift in Sources */,
 				3F323D0DFC9F740059A65935 /* InvitationPromptView.swift in Sources */,
 				6280F905BAEDB4BBAA77ED41 /* InviteViews.swift in Sources */,
 				A1D0F4C2E7B34958AC610D36 /* LinkViews.swift in Sources */,

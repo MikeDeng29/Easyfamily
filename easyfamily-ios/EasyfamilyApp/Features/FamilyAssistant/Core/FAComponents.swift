@@ -253,6 +253,7 @@ extension View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
+                .frame(maxWidth: 520, minHeight: 44)
                 .background(FAColor.ink.opacity(0.94))
                 .clipShape(RoundedRectangle(cornerRadius: 14))
                 .padding(.horizontal, 16)
