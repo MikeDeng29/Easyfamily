@@ -15,7 +15,7 @@ struct GuestMenuView: View {
     @State private var showCityPicker = false
     @State private var loginPrompt: LoginPrompt?
     @State private var showLogin = false
-    @State private var showBindDevice = false
+    @AppStorage(FADeviceStore.personalKey) private var personalIPad = false
     @State private var toast: FAToastState?
     @ObservedObject private var links = FADeepLinkCenter.shared
     @State private var inviteCode: InviteCode?
@@ -45,7 +45,7 @@ struct GuestMenuView: View {
                         content
                     }
                     if UIDevice.current.userInterfaceIdiom == .pad {
-                        Button("设为家庭共享设备") { showBindDevice = true }
+                        Button("设为家庭菜单屏") { personalIPad = false }
                             .buttonStyle(FASecondaryButtonStyle())
                             .padding(.top, 12)
                     }
@@ -82,9 +82,6 @@ struct GuestMenuView: View {
                         .padding(16)
                         .accessibilityLabel("先随便看看")
                     }
-            }
-            .fullScreenCover(isPresented: $showBindDevice) {
-                DeviceBindView()
             }
             .sheet(item: $inviteCode) { invite in
                 GuestInviteSheet(code: invite.id, service: service, onLogin: {

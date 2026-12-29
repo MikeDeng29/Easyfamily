@@ -3,6 +3,7 @@ import SwiftUI
 struct MineView: View {
     @EnvironmentObject private var session: AuthSession
     @EnvironmentObject private var familyContext: FamilyContext
+    @AppStorage(FADeviceStore.personalKey) private var personalIPad = false
     @State private var showLogoutConfirm = false
     @State private var showFeedback = false
     @State private var showProfileEdit = false
@@ -71,6 +72,13 @@ struct MineView: View {
                     .background(AppPalette.surface)
                     .cornerRadius(16)
                     .padding(.horizontal, 16)
+
+                    if UIDevice.current.userInterfaceIdiom == .pad {
+                        Button("把这台 iPad 设为家庭菜单屏") { personalIPad = false }
+                            .buttonStyle(FASecondaryButtonStyle())
+                            .padding(.horizontal, 16)
+                            .padding(.top, 16)
+                    }
 
                     Button("退出登录") {
                         showLogoutConfirm = true

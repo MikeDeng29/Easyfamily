@@ -6,6 +6,8 @@ import Security
 @MainActor
 final class FADeviceStore: ObservableObject {
     static let shared = FADeviceStore()
+    /// UserDefaults flag: this iPad is used as a personal device instead of the family's.
+    static let personalKey = "faPersonalIPad"
 
     struct Binding: Codable, Equatable {
         let familyId: String

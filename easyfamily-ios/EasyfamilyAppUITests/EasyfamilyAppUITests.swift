@@ -125,4 +125,61 @@ final class EasyfamilyAppUITests: XCTestCase {
         XCTAssertTrue(app.navigationBars.buttons["登录"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["早餐"].waitForExistence(timeout: 10), "游客菜单没有显示")
     }
+
+    /// Family iPad: set up once, then the weekly menu opens without a login and works in full screen.
+    func testFamilyIPadBoard() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "只在 iPad 上运行")
+        let app = XCUIApplication()
+        app.launchArguments += ["-faMock", "YES"]
+        app.launch()
+
+        let demo = app.buttons["演示：直接绑定到示例家庭"]
+        if demo.waitForExistence(timeout: 5) {
+            snap("设置")
+            demo.tap()
+        }
+        let cells = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cell-'"))
+        XCTAssertTrue(cells.firstMatch.waitForExistence(timeout: 10), "没有直接显示每周菜单")
+        XCTAssertEqual(cells.count, 21)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        snap("横屏")
+        XCUIDevice.shared.orientation = .portrait
+        snap("竖屏")
+
+        app.buttons["全屏"].tap()
+        XCTAssertTrue(app.buttons["退出全屏"].waitForExistence(timeout: 5))
+        snap("竖屏全屏")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        snap("横屏全屏")
+
+        let dinner = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'cell-' AND identifier ENDSWITH 'DINNER'"))
+        dinner.element(boundBy: 6).tap()
+        let like = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '喜欢'")).firstMatch
+        XCTAssertTrue(like.waitForExistence(timeout: 5), "点一餐没有打开这餐的菜")
+        snap("一餐")
+        like.tap()
+        XCTAssertTrue(app.staticTexts["我是谁？"].waitForExistence(timeout: 5))
+        snap("我是谁")
+        app.buttons["妈妈"].firstMatch.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '妈妈 喜欢'")).firstMatch.waitForExistence(timeout: 5))
+        app.buttons["关闭"].firstMatch.tap()
+
+        app.buttons["下周"].tap()
+        snap("下周全屏")
+
+        // Opens on the menu again, still in full screen.
+        app.terminate()
+        app.launch()
+        XCTAssertTrue(app.buttons["退出全屏"].waitForExistence(timeout: 10), "重新打开后没有回到全屏菜单")
+        app.buttons["退出全屏"].tap()
+        XCTAssertTrue(app.buttons["全屏"].waitForExistence(timeout: 5))
+    }
+
+    private func snap(_ name: String) {
+        Thread.sleep(forTimeInterval: 1.5)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
 }
