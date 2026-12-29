@@ -201,9 +201,10 @@ struct IPadBoardCell: View {
     static let largest: CGFloat = 21
     static let largestToday: CGFloat = 25
     static let smallest: CGFloat = 13
+    /// Above this size a dish (with its likes) must fit on one line; below it, long names may wrap.
+    private static let wrapBelow: CGFloat = 16
     private static let padding: CGFloat = 10
     private static let captionHeight: CGFloat = 20
-    private static let spacing: CGFloat = 4
 
     var body: some View {
         let items = meal?.items ?? []
@@ -219,7 +220,7 @@ struct IPadBoardCell: View {
             .frame(height: Self.captionHeight, alignment: .top)
             HStack(alignment: .top, spacing: 8) {
                 ForEach(0..<columns, id: \.self) { c in
-                    VStack(alignment: .leading, spacing: Self.spacing) {
+                    VStack(alignment: .leading, spacing: Self.spacing(font)) {
                         ForEach(Array(items.prefix(shown).enumerated()).filter { $0.offset % columns == c }, id: \.element.id) { _, item in
                             dish(item)
                         }
@@ -268,12 +269,23 @@ struct IPadBoardCell: View {
         return w
     }
 
+    private static func spacing(_ font: CGFloat) -> CGFloat { font * 0.3 }
+
+    private static func columnWidth(_ width: CGFloat, _ columns: Int) -> CGFloat {
+        (width - 2 * padding - 8 * CGFloat(columns - 1)) / CGFloat(columns)
+    }
+
+    /// Fits in height, and at readable sizes without breaking a dish over two lines.
+    private static func fits(_ items: [FAMenuItem], font: CGFloat, in size: CGSize, columns: Int) -> Bool {
+        if font > wrapBelow, items.contains(where: { ems($0) * font * 1.03 > columnWidth(size.width, columns) }) { return false }
+        return height(items, font: font, width: size.width, columns: columns) <= room(size)
+    }
+
     private static func height(_ items: [FAMenuItem], font: CGFloat, width: CGFloat, columns: Int) -> CGFloat {
-        let columnWidth = (width - 2 * padding - 8 * CGFloat(columns - 1)) / CGFloat(columns)
-        let perLine = max(1, (columnWidth / font).rounded(.down))
+        let perLine = max(1, columnWidth(width, columns) / (font * 1.03))
         return (0..<columns).map { c in
             items.enumerated().filter { $0.offset % columns == c }
-                .reduce(CGFloat(0)) { $0 + (ems($1.element) / perLine).rounded(.up) * font * 1.4 + spacing }
+                .reduce(CGFloat(0)) { $0 + (ems($1.element) / perLine).rounded(.up) * font * 1.4 + spacing(font) }
         }.max() ?? 0
     }
 
@@ -283,7 +295,7 @@ struct IPadBoardCell: View {
         var font = largest
         while font > smallest {
             let options = size.width >= 180 ? [1, 2] : [1]
-            if options.contains(where: { height(items, font: font, width: size.width, columns: $0) <= room(size) }) { return font }
+            if options.contains(where: { fits(items, font: font, in: size, columns: $0) }) { return font }
             font -= 1
         }
         return smallest
@@ -292,7 +304,7 @@ struct IPadBoardCell: View {
     /// Two columns only when one doesn't fit and the cell is wide enough.
     private static func columns(_ items: [FAMenuItem], in size: CGSize, font: CGFloat) -> Int {
         guard size.width >= 180, items.count > 1 else { return 1 }
-        return height(items, font: font, width: size.width, columns: 1) <= room(size) ? 1 : 2
+        return fits(items, font: font, in: size, columns: 1) ? 1 : 2
     }
 
     private static func visibleCount(_ items: [FAMenuItem], in size: CGSize, font: CGFloat, columns: Int) -> Int {

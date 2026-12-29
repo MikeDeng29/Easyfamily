@@ -295,13 +295,6 @@ struct IPadMenuView: View {
         ZStack {
             Color.black.opacity(0.35).ignoresSafeArea().onTapGesture { picking = false; after = nil }
             VStack(spacing: 20) {
-                HStack {
-                    Spacer()
-                    Button { picking = false; after = nil } label: {
-                        Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundColor(FAColor.ink3).frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("关闭")
-                }
                 Text("我是谁？").font(.system(size: 28, weight: .bold)).foregroundColor(FAColor.ink)
                 Text(after == nil ? "选一下，加的菜和喜欢会记在你名下" : "选好就接着做，记在你名下")
                     .font(.system(size: 16)).foregroundColor(FAColor.ink2)
@@ -319,7 +312,17 @@ struct IPadMenuView: View {
                 .padding(.bottom, 12)
             }
             .padding(28)
+            .padding(.top, 8)
             .frame(maxWidth: 720)
+            .overlay(alignment: .topTrailing) {
+                Button { picking = false; after = nil } label: {
+                    Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundColor(FAColor.ink2)
+                        .frame(width: 48, height: 48).background(FAColor.track).clipShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("关闭")
+                .padding(20)
+            }
             .background(Color.white)
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .padding(24)
@@ -367,6 +370,7 @@ struct IPadMenuView: View {
         if menu?.weekOf != weekOf {
             opened = nil
             error = nil
+            toast = nil
             menu = FAMenuCache.load(scope: cacheScope, weekOf: weekOf)?.menu
         }
         await load()
