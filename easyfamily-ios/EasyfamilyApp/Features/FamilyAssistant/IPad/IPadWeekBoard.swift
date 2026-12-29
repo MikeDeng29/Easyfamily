@@ -149,7 +149,7 @@ struct IPadWeekBoard: View {
 
     private func dayWeight(_ day: FAMenuDay) -> CGFloat {
         guard menu.days.contains(where: { $0.date == today }) else { return 1 }
-        return day.date == today ? 1.6 : day.date < today ? 0.85 : 1
+        return day.date == today ? 1.4 : day.date < today ? 0.85 : 1
     }
 
     /// Rows are as tall as their fullest meal needs, so a two-dish breakfast leaves room for dinner.
@@ -190,7 +190,8 @@ private struct DayCard: ViewModifier {
     }
 }
 
-/// One meal on the board: how many people eat, then the dishes.
+/// One meal on the board: how many people eat, then the dishes. A heart marks a dish someone likes;
+/// how many is in the meal panel, which leaves room for larger names here.
 struct IPadBoardCell: View {
     let meal: FAMenuMeal?
     let size: CGSize
@@ -202,8 +203,8 @@ struct IPadBoardCell: View {
     static let largestToday: CGFloat = 25
     static let smallest: CGFloat = 13
     /// Above this size a dish (with its likes) must fit on one line; below it, long names may wrap.
-    private static let wrapBelow: CGFloat = 16
-    private static let padding: CGFloat = 10
+    private static let wrapBelow: CGFloat = 14
+    private static let padding: CGFloat = 8
     private static let captionHeight: CGFloat = 20
 
     var body: some View {
@@ -253,7 +254,7 @@ struct IPadBoardCell: View {
             text = text + Text(" \(who)加").font(.system(size: font * 0.65, weight: .semibold)).foregroundColor(FAColor.green)
         }
         if item.likeCount > 0 {
-            text = text + Text(" ♥\(item.likeCount)").font(.system(size: font * 0.65, weight: .semibold)).foregroundColor(FAColor.accent)
+            text = text + Text(" ♥").font(.system(size: font * 0.65, weight: .semibold)).foregroundColor(FAColor.accent)
         }
         return text.fixedSize(horizontal: false, vertical: true)
     }
@@ -265,7 +266,7 @@ struct IPadBoardCell: View {
         func width(_ s: String) -> CGFloat { s.reduce(0) { $0 + ($1.isASCII ? 0.6 : 1) } }
         var w = width(item.dishName)
         if item.isManual, let who = item.addedBy?.displayName { w += 0.65 * (width(who) + 1.6) }
-        if item.likeCount > 0 { w += 0.65 * 2.2 }
+        if item.likeCount > 0 { w += 0.65 * 1.4 }
         return w
     }
 

@@ -162,6 +162,7 @@ final class EasyfamilyAppUITests: XCTestCase {
         snap("我是谁")
         app.buttons["妈妈"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '妈妈 喜欢'")).firstMatch.waitForExistence(timeout: 5))
+        snap("提示条")
         app.buttons["关闭"].firstMatch.tap()
 
         app.buttons["下周"].tap()
